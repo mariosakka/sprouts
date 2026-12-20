@@ -27,7 +27,7 @@ Create `sprouts.config.json`:
 npx sprouts render --config sprouts.config.json
 ```
 
-`--config` defaults to `sprouts.config.json`. Each asset needs `output`, `format` (`gif` or `webp`), `width`, `height` and `seed`. Optional: `variant`, `density`, `reach`, `glow`, `colors` and `fps` (default 20).
+`--config` defaults to `sprouts.config.json`. Each asset needs `output`, `format` (`gif` or `webp`), `width`, `height` and `seed`. Optional: `variant`, `density`, `reach`, `glow`, `aura`, `colors` and `fps` (default 20).
 
 ## API
 

@@ -110,6 +110,12 @@ With `glow` the lights start once everything has grown, then travel along the st
 
 ![lights travelling along the vines](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/glow-reach.gif)
 
+`aura: false` drops the soft halo around the light:
+
+| aura (default) | `aura: false` |
+| --- | --- |
+| ![light with aura](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/glow-phase-1.png) | ![light without aura](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/aura-off.png) |
+
 ## Recipes
 
 The framework recipes (a seed per list item, reduced motion, a wide hero, restarting in Vue) are in each package's README: [Vue](../packages/vue/README.md), [React](../packages/react/README.md), [Angular](../packages/angular/README.md). The core and renderer READMEs cover [SVG files and scrubbing](../packages/core/README.md) and the [CLI](../packages/renderer/README.md).

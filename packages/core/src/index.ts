@@ -23,6 +23,8 @@ export interface SproutsOptions {
   glow?: boolean
   /** Repaint stems, leaves, petals and the light (hex). Geometry stays the same. */
   colors?: SproutColors
+  /** Soft halo around the travelling light (needs `glow`). Default true. */
+  aura?: boolean
 }
 
 export interface SvgFrameOptions extends SproutsOptions {
@@ -43,5 +45,5 @@ export function layoutSprouts(options: SproutsOptions): SproutLayout {
 
 /** One frame of the overlay as an SVG string, sized (width + 2 reach) x (height + 2 reach) with origin at -reach. */
 export function renderSproutsSvg(options: SvgFrameOptions): string {
-  return renderSproutsFrame({ ...base(options), progress: options.progress, phase: options.phase, lightPhase: options.lightPhase, glow: options.glow, colors: options.colors })
+  return renderSproutsFrame({ ...base(options), progress: options.progress, phase: options.phase, lightPhase: options.lightPhase, glow: options.glow, colors: options.colors, aura: options.aura })
 }
