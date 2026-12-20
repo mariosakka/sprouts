@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.6.1](https://github.com/mariosakka/sprouts/compare/v0.6.0...v0.6.1) (2026-12-20)
+
+
+### Bug Fixes
+
+* smoother example GIFs at 20 fps ([c8e7665](https://github.com/mariosakka/sprouts/commit/c8e7665745d7e7ee3e80376479fc6d0cb2eab2be))
+* start the example GIFs at the first vine, not on an empty box ([4d67378](https://github.com/mariosakka/sprouts/commit/4d67378fdf138229b7e3ca9a1dfae35894ab2067))
+
 ## [0.6.0](https://github.com/mariosakka/sprouts/compare/v0.5.0...v0.6.0) (2026-12-20)
 
 
