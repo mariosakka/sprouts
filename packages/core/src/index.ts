@@ -19,7 +19,7 @@ export interface SproutsOptions {
   density?: Density
   /** Ring around the box the art may use, px. Default 56, min 12. */
   reach?: number
-  /** Light pulses travelling along the stems once everything has grown. */
+  /** Light pulses travelling along each stem as soon as that sprout has grown. */
   glow?: boolean
   /** Repaint stems, leaves, petals and the light (hex). Geometry stays the same. */
   colors?: SproutColors
@@ -32,7 +32,7 @@ export interface SvgFrameOptions extends SproutsOptions {
   progress?: number
   /** 0..1, wraps: one turn is 14 s of idle sway and 6 light passes. */
   phase?: number
-  /** 0..1, wraps: position of one light pass. Default `phase` x 6, so one `phase` turn (14 s) holds six passes. */
+  /** 0..1, wraps: moves the lights through one pass, counted from the end of the growth (use it to loop frames). Default: the lights follow `phase`. */
   lightPhase?: number
 }
 

@@ -20,10 +20,14 @@ test('frame is deterministic, sized with reach, and grows with progress', () => 
   expect(renderSproutsSvg({ ...o, progress: 0 })).not.toEqual(end)
 })
 
-test('glow lights come on only after everything has grown, and move with phase', () => {
+test('each sprout lights up as soon as it has grown, out of step with the others', () => {
   const g = { ...o, glow: true }
   expect(pulses(renderSproutsSvg({ ...g, progress: 0 }))).toBe(0)
-  expect(pulses(renderSproutsSvg({ ...g, progress: 0.9 }))).toBe(0)
+  const mid = pulses(renderSproutsSvg({ ...g, progress: 0.5 }))
+  expect(mid).toBeGreaterThan(0)
+  expect(mid).toBeLessThan(pulses(renderSproutsSvg({ ...g, progress: 1 })))
+  const offsets = new Set(renderSproutsSvg({ ...g, progress: 1 }).match(/stroke="#fff3b8"[^>]*stroke-dashoffset="[^"]+"/g))
+  expect(offsets.size).toBeGreaterThan(1)
   expect(pulses(renderSproutsSvg({ ...g, progress: 1 }))).toBeGreaterThanOrEqual(layoutSprouts(o).vines.length)
   expect(renderSproutsSvg({ ...g, phase: 0 })).not.toEqual(renderSproutsSvg({ ...g, phase: 0.5 }))
   expect(pulses(renderSproutsSvg({ ...o, progress: 1 }))).toBe(0)
