@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.5.0](https://github.com/mariosakka/sprouts/compare/v0.4.0...v0.5.0) (2026-12-20)
+
+
+### ⚠ BREAKING CHANGES
+
+* layoutSprouts() returns the garden layout (vines with paths, plants, leaves, flowers, total) instead of the old straight-line Layout, and the Vine and Layout types are gone. renderSproutsSvg() output changes completely for every seed. Adapter and CLI options are unchanged.
+
+### Features
+
+* port the portfolio garden into the core ([8e7f58b](https://github.com/mariosakka/sprouts/commit/8e7f58bee41e34e908a1e48fd012dfac2df360de))
+
 ## [0.4.0](https://github.com/mariosakka/sprouts/compare/v0.3.2...v0.4.0) (2026-12-20)
 
 
