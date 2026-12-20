@@ -1,0 +1,28 @@
+# Contributing
+
+Thanks for helping. Sprouts is an npm workspace: `packages/core` (geometry and SVG), the `vue`, `react` and `angular` adapters, and `renderer` (GIF/WebP, CLI).
+
+## Setup
+
+```sh
+npm install   # also installs the git hooks
+npm run check # typecheck, lint, tests, build
+```
+
+The pre-push hook runs typecheck, lint, tests and `gitleaks`, so install [gitleaks](https://github.com/gitleaks/gitleaks).
+
+## Rules
+
+- Strict TypeScript. Geometry must stay deterministic: the same seed gives the same output.
+- Keep tests with behavior changes.
+- Public APIs live only in package entry points. Do not leak renderer internals.
+- A change to package source or a manifest must also touch `README.md` or `docs/` (CI enforces this).
+- Never commit credentials, agent workspaces or generated media. The exception is the README screenshots in `docs/images/`; regenerate them with `npm run build && node scripts/render-screenshots.mjs`.
+
+## Commits and releases
+
+Use [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`, ...). Release Please builds release PRs from them, so do not bump versions by hand. Details: [README](README.md) and [docs/testing.md](docs/testing.md).
+
+## Pull requests
+
+Branch from `main`, keep the change focused, make sure `npm run check` passes, and describe what changed and why.
