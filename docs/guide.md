@@ -21,6 +21,7 @@ The framework packages depend on the core, so you never install both.
 - **Density**: `1`, `2` or `3`, giving 3, 6 or 10 vines.
 - **Reach**: how far, in pixels, vines extend past the box (default 56, minimum 12). The SVG is `width + 2 * reach` by `height + 2 * reach`, with its origin at `-reach`.
 - **Progress**: 0 to 1, how much of the growth has played. The live components animate it over 2.8 seconds and stop at 1.
+- **Glow**: `glow: true` sends short light pulses along every fully grown vine. They are driven by `phase` (0 to 1, wraps), which the live components advance for you. Rendered GIF/WebP files with `glow` loop forever.
 
 ## Placing the overlay (Vue, React, Angular)
 
