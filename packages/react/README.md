@@ -148,7 +148,7 @@ Early (0.x), published from one shared version. The live component has no browse
 
 ## Contributing
 
-Issues and pull requests are welcome. Read [CONTRIBUTING.md](https://github.com/mariosakka/sprouts/blob/main/CONTRIBUTING.md) and [AGENTS.md](https://github.com/mariosakka/sprouts/blob/main/AGENTS.md); run `npm run check` before pushing.
+Issues and pull requests are welcome. Read [CONTRIBUTING.md](https://github.com/mariosakka/sprouts/blob/main/CONTRIBUTING.md) and [AGENTS.md](https://github.com/mariosakka/sprouts/blob/main/AGENTS.md); run `npm run check` before pushing. Security reports: [SECURITY.md](https://github.com/mariosakka/sprouts/blob/main/SECURITY.md).
 
 ## License
 
