@@ -1,8 +1,19 @@
 # @mariosakka/sprouts-angular
 
-A decorative Angular overlay that grows curved, leafy vines and flowers around its parent element, deterministic per `seed`. Requires Angular 20 or newer (signal inputs; zoneless-friendly and SSR-safe). Part of [Sprouts](https://github.com/mariosakka/sprouts).
+[![npm](https://img.shields.io/npm/v/@mariosakka/sprouts-angular.svg)](https://www.npmjs.com/package/@mariosakka/sprouts-angular)
+[![CI](https://github.com/mariosakka/sprouts/actions/workflows/ci.yml/badge.svg)](https://github.com/mariosakka/sprouts/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/mariosakka/sprouts/blob/main/LICENSE)
+
+**Sprouts for Angular.** A decorative overlay that grows curved, leafy vines and flowers around its parent element, with light travelling along the stems. Requires Angular 20 or newer (signal inputs; zoneless-friendly and SSR-safe).
 
 ![Sprouts growing around a card, with light travelling along the stems](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/glow-about.gif)
+
+- **Six layouts:** `corners`, `edge`, `wrap`, `hang`, `climb` and `burst`, or `auto` to pick one from the seed.
+- **Deterministic:** the same `seed` always draws the same garden, on every render, framework and build.
+- **Light:** with `glow`, a light travels along each sprout as soon as it has grown, with an optional `aura`.
+- **Themeable:** repaint the vines, leaves, flowers and light with `colors`.
+- **Typed:** TypeScript declarations for every entry point.
+- **Unobtrusive:** an `aria-hidden` SVG that ships no CSS and never blocks clicks.
 
 ## Install
 
@@ -20,18 +31,18 @@ import { SproutsComponent } from '@mariosakka/sprouts-angular'
   selector: 'app-card',
   standalone: true,
   imports: [SproutsComponent],
-  template: `<div class="card" style="position: relative"><sprouts seed="about" variant="corners" [density]="2" />Content</div>`,
+  template: `<div class="card" style="position: relative"><sprouts seed="about" variant="corners" [glow]="true" />Content</div>`,
 })
 export class CardComponent {}
 ```
 
-The overlay is an SVG that is bigger than its parent by `reach` on every side, and it ships no CSS. Put it in a `position: relative` parent that has a size, and offset it by the reach (56px by default):
+The overlay is an SVG bigger than its parent by `reach` on every side, and it ships no CSS. Put it in a `position: relative` parent that has a size, and offset it by the reach (56px by default):
 
 ```css
 .sprouts { position: absolute; top: -56px; left: -56px; pointer-events: none; }
 ```
 
-It is `aria-hidden`; it does not read `prefers-reduced-motion` for you (see below).
+It is `aria-hidden`; it does not read `prefers-reduced-motion` for you (see [Reduced motion](#reduced-motion)).
 
 ## Inputs
 
@@ -43,10 +54,20 @@ It is `aria-hidden`; it does not read `prefers-reduced-motion` for you (see belo
 | `reach` | `number` | `56` | How far the vines extend past the parent, in px (min 12) |
 | `glow` | `boolean` | `false` | Each sprout's light starts as soon as that sprout has grown and keeps travelling along its stems; the flowers sway. With `static` it is one still frame |
 | `aura` | `boolean` | `true` | The soft halo around the travelling light. `false` keeps only the thin bright line |
-| `colors` | `{ vine?, leaf?, flowers?, glow? }` | teal, blue and gold | Repaint with `#rgb`/`#rrggbb`; `flowers` takes one colour or a list. [Examples](https://github.com/mariosakka/sprouts/blob/main/docs/examples.md#colours) |
+| `colors` | `{ vine?, leaf?, flowers?, glow? }` | teal, blue and gold | Repaint with `#rgb`/`#rrggbb`; `flowers` takes one colour or a list. Invalid values throw a `RangeError` |
 | `static` | `boolean` | `false` | Skip the animation and show the final frame |
 
-## Recipes
+## Layouts
+
+`variant` picks where the vines grow from.
+
+| `corners` | `edge` | `wrap` |
+|---|---|---|
+| <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/variant-corners.png" alt="corners" width="220"> | <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/variant-edge.png" alt="edge" width="220"> | <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/variant-wrap.png" alt="wrap" width="220"> |
+| **`hang`** | **`climb`** | **`burst`** |
+| <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/variant-hang.png" alt="hang" width="220"> | <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/variant-climb.png" alt="climb" width="220"> | <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/variant-burst.png" alt="burst" width="220"> |
+
+## Examples
 
 ### Light along the vines
 
@@ -55,14 +76,6 @@ It is `aria-hidden`; it does not read `prefers-reduced-motion` for you (see belo
 ```
 
 ![lights travelling along the vines](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/glow-reach.gif)
-
-### Your own colours
-
-```html
-<sprouts seed="fern" [colors]="{ flowers: ['#e8799a', '#f4b6c8'], leaf: '#4f7a3a' }" />
-```
-
-![the same sprouts in rose](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/colors-rose.png)
 
 ### A wide hero
 
@@ -92,10 +105,50 @@ readonly still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 <div class="card"><sprouts seed="about" [static]="still" /></div>
 ```
 
-## Learn more
+## Colours
 
-- [Guide](https://github.com/mariosakka/sprouts/blob/main/docs/guide.md): concepts and placement.
-- [Examples](https://github.com/mariosakka/sprouts/blob/main/docs/examples.md): real pages, every option side by side, and recipes for the other packages.
-- [`@mariosakka/sprouts`](https://www.npmjs.com/package/@mariosakka/sprouts) holds the geometry; this package only draws it.
+```html
+<sprouts seed="fern" [colors]="{ flowers: ['#e8799a', '#f4b6c8'], leaf: '#4f7a3a' }" />
+```
 
-MIT licensed.
+<img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/colors-rose.png" alt="The same sprouts in rose" width="360">
+
+Set `aura` to `false` for a thin line of light without the halo. More sets in the [examples](https://github.com/mariosakka/sprouts/blob/main/docs/examples.md#colours).
+
+## Examples on real pages
+
+| Landing hero | Pricing |
+|---|---|
+| <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/ui-hero.gif" alt="Landing hero" width="420"> | <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/ui-pricing.gif" alt="Pricing" width="420"> |
+
+More in the [examples](https://github.com/mariosakka/sprouts/blob/main/docs/examples.md).
+
+## Documentation
+
+- [Guide](https://github.com/mariosakka/sprouts/blob/main/docs/guide.md): which package to pick, the concepts and how to place the overlay.
+- [Examples](https://github.com/mariosakka/sprouts/blob/main/docs/examples.md): real pages, every option side by side, colours and the light.
+- [Performance](https://github.com/mariosakka/sprouts/blob/main/docs/performance.md) and [roadmap](https://github.com/mariosakka/sprouts/blob/main/docs/roadmap.md).
+
+## Other packages
+
+| Package | Use it for |
+| --- | --- |
+| [`@mariosakka/sprouts-vue`](https://www.npmjs.com/package/@mariosakka/sprouts-vue) | A live overlay in Vue 3.5+ |
+| [`@mariosakka/sprouts-react`](https://www.npmjs.com/package/@mariosakka/sprouts-react) | A live overlay in React 18 and 19 |
+| **`@mariosakka/sprouts-angular`** (this package) | A standalone component for Angular 20+ |
+| [`@mariosakka/sprouts`](https://www.npmjs.com/package/@mariosakka/sprouts) | The SVG string and the geometry, framework-free |
+| [`@mariosakka/sprouts-renderer`](https://www.npmjs.com/package/@mariosakka/sprouts-renderer) | GIF/WebP files from Node and the `sprouts render` CLI |
+
+The framework packages already include the core, so install just one of them.
+
+## Status
+
+Early (0.x), published from one shared version. The live component has no browser test suite yet (CI type-checks and builds it), and it ships no CSS. See the [changelog](https://github.com/mariosakka/sprouts/blob/main/CHANGELOG.md) for what changed, and the [known issues](https://github.com/mariosakka/sprouts/blob/main/docs/known-issues.md).
+
+## Contributing
+
+Issues and pull requests are welcome. Read [CONTRIBUTING.md](https://github.com/mariosakka/sprouts/blob/main/CONTRIBUTING.md) and [AGENTS.md](https://github.com/mariosakka/sprouts/blob/main/AGENTS.md); run `npm run check` before pushing.
+
+## License
+
+[MIT](https://github.com/mariosakka/sprouts/blob/main/LICENSE)
