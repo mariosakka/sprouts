@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.2](https://github.com/mariosakka/sprouts/compare/v0.3.1...v0.3.2) (2026-12-20)
+
+
+### Miscellaneous Chores
+
+* release 0.3.2 ([295c6f9](https://github.com/mariosakka/sprouts/commit/295c6f9e2ca3e5b3f13a4e4ad0edbd68141972ee))
+
 ## [0.3.1](https://github.com/mariosakka/sprouts/compare/v0.3.0...v0.3.1) (2026-11-08)
 
 
