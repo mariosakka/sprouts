@@ -16,3 +16,10 @@ test('current test strategy and release status are documented', () => {
   expect(read('docs/testing.md')).toContain('type checks, linting, unit tests, and builds')
   expect(read('docs/roadmap.md')).toContain('Release automation')
 })
+
+test('package READMEs only use absolute links and images, so npm renders them like GitHub', () => {
+  for (const pkg of ['core', 'vue', 'react', 'angular', 'renderer']) {
+    const links = [...read(`packages/${pkg}/README.md`).matchAll(/!?\[[^\]]*\]\(([^)\s]+)/g)].map((m) => m[1]!)
+    expect(links.filter((l) => !/^(https?:|#|mailto:)/.test(l)), pkg).toEqual([])
+  }
+})
