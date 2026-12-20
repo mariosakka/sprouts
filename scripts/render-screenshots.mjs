@@ -1,37 +1,35 @@
 // Renders README/docs media into docs/images (run: npm run build && node scripts/render-screenshots.mjs).
-// PNGs are final frames drawn with core; GIFs come from the renderer package, so they show real renderer output.
-import { mkdir, writeFile } from 'node:fs/promises'
-import sharp from 'sharp'
-import { renderSproutsSvg } from '../packages/core/dist/index.js'
-import { renderAnimation } from '../packages/renderer/dist/index.js'
+// Every picture is the sprouts around a real component (card, profile, hero) drawn in Chrome, so it shows how they sit on a page.
+import { writeFile } from 'node:fs/promises'
+import { boxed, components, session } from './lib/browser.mjs'
 
+const s = await session()
 const out = (name) => `docs/images/${name}`
-await mkdir('docs/images', { recursive: true })
+const size = { small: [240, 150], card: [320, 200], about: [320, 200], hero: [600, 300] }
+const reachOf = (o) => Math.max(12, o.reach ?? 56)
+const scene = (kind, options, dark = false, [w, h] = size[kind]) => s.scene({ html: boxed(components[kind], w, h, reachOf(options)), width: w, height: h, options, dark })
+const still = async (name, kind, options, extra = {}) => writeFile(out(name), await (await scene(kind, options, kind === 'hero')).still(extra))
+const gif = async (name, kind, options, wh) => writeFile(out(name), await (await scene(kind, options, kind === 'hero', wh)).gif())
 
-// a card behind the sprouts shows what they grow around
-const still = async (name, o) => { await sharp(Buffer.from(renderSproutsSvg(o).replace(/(<svg[^>]*>)/, `$1<rect width="${o.width}" height="${o.height}" rx="8" fill="#fff" stroke="#d8d4cc"/>`))).flatten({ background: '#f6f4ef' }).png().toFile(out(name)) }
-
-const hero = { seed: 'hero', width: 600, height: 300, variant: 'burst', density: 3 }
-const about = { seed: 'about', width: 320, height: 200, variant: 'corners', density: 2 }
-const card = { seed: 'card', width: 320, height: 200, variant: 'corners', density: 2 }
-const small = { width: 240, height: 150 }
-
+const hero = { seed: 'hero', variant: 'burst', density: 3 }
+const about = { seed: 'about', variant: 'corners', density: 2 }
+const card = { seed: 'card', variant: 'corners', density: 2 }
 const examples = {
-  core: { hero, card: { seed: 'card-1', width: 320, height: 200, density: 3 } },
-  react: { about, hero: { ...hero, reach: 120 } },
-  vue: { about, hero: { ...hero, reach: 120 } },
-  angular: { about, hero: { ...hero, reach: 120 } },
-  renderer: { hero: { ...hero, width: 800, height: 400 }, card, about: { seed: 'about', width: 400, height: 240, variant: 'edge', density: 2 } },
+  core: [['hero', 'hero', hero], ['card', 'card', { seed: 'card-1', density: 3 }]],
+  react: [['about', 'about', about], ['hero', 'hero', { ...hero, reach: 120 }]],
+  vue: [['about', 'about', about], ['hero', 'hero', { ...hero, reach: 120 }]],
+  angular: [['about', 'about', about], ['hero', 'hero', { ...hero, reach: 120 }]],
+  renderer: [['hero', 'hero', hero], ['card', 'card', card], ['about', 'about', { seed: 'about', variant: 'edge', density: 2 }]],
 }
-for (const [pkg, items] of Object.entries(examples)) for (const [name, o] of Object.entries(items)) await still(`${pkg}-${name}.png`, o)
+for (const [pkg, items] of Object.entries(examples)) for (const [name, kind, o] of items) await still(`${pkg}-${name}.png`, kind, o)
 
 // galleries used by docs/examples.md
-for (const v of ['corners', 'edge', 'wrap', 'hang', 'climb', 'burst']) await still(`variant-${v}.png`, { ...small, seed: 'fern', variant: v, density: 3 })
-for (const s of ['moss', 'fern', 'ivy']) await still(`seed-${s}.png`, { ...small, seed: s })
-for (const d of [1, 2, 3]) await still(`density-${d}.png`, { ...small, seed: 'fern', density: d })
-for (const r of [24, 56, 120]) await still(`reach-${r}.png`, { ...small, seed: 'fern', reach: r })
-for (const [i, p] of [0, 0.35, 0.7, 1].entries()) await still(`progress-${i}.png`, { ...small, seed: 'fern', density: 3, progress: p })
-for (const [i, p] of [0, 0.33, 0.66].entries()) await still(`glow-phase-${i}.png`, { ...small, seed: 'fern', density: 3, glow: true, lightPhase: p })
+for (const v of ['corners', 'edge', 'wrap', 'hang', 'climb', 'burst']) await still(`variant-${v}.png`, 'small', { seed: 'fern', variant: v, density: 3 })
+for (const sd of ['moss', 'fern', 'ivy']) await still(`seed-${sd}.png`, 'small', { seed: sd })
+for (const d of [1, 2, 3]) await still(`density-${d}.png`, 'small', { seed: 'fern', density: d })
+for (const r of [24, 56, 120]) await still(`reach-${r}.png`, 'small', { seed: 'fern', reach: r })
+for (const [i, p] of [0, 0.35, 0.7, 1].entries()) await still(`progress-${i}.png`, 'small', { seed: 'fern', density: 3 }, { progress: p })
+for (const [i, p] of [0, 0.33, 0.66].entries()) await still(`glow-phase-${i}.png`, 'small', { seed: 'fern', density: 3, glow: true }, { lightPhase: p })
 
 // colour sets (geometry is the same in each)
 const palettes = {
@@ -39,13 +37,13 @@ const palettes = {
   sunset: { flowers: ['#f08a3c', '#e5533d', '#f2c14e'], leaf: '#6b7a2e', vine: '#7a5a2a', glow: '#ffb36b' },
   mono: { flowers: '#e9e6dc', leaf: '#8a8f86', vine: '#b4b8ae', glow: '#ffffff' },
 }
-for (const [n, colors] of Object.entries(palettes)) await still(`colors-${n}.png`, { ...small, seed: 'fern', density: 3, colors })
+for (const [n, colors] of Object.entries(palettes)) await still(`colors-${n}.png`, 'small', { seed: 'fern', density: 3, colors })
 
-// GIFs: grow-once files, and glow files that loop forever
-const gif = async (name, o) => writeFile(out(name), await renderAnimation({ format: 'gif', fps: 15, ...o }))
-await gif('grow-hero.gif', { ...hero, width: 480, height: 240 })
-await gif('glow-hero.gif', { ...hero, width: 480, height: 240, glow: true })
-await gif('glow-about.gif', { ...about, glow: true })
-await gif('glow-card.gif', { ...card, glow: true, density: 3 })
-await gif('glow-reach.gif', { seed: 'hero', width: 400, height: 220, variant: 'burst', density: 3, reach: 120, glow: true })
-await gif('colors-rose.gif', { ...card, density: 3, glow: true, colors: palettes.rose })
+// GIFs: grow once, then the light loops forever
+await gif('grow-hero.gif', 'hero', hero, [480, 240])
+await gif('glow-hero.gif', 'hero', { ...hero, glow: true }, [480, 240])
+await gif('glow-about.gif', 'about', { ...about, glow: true })
+await gif('glow-card.gif', 'card', { ...card, glow: true, density: 3 })
+await gif('glow-reach.gif', 'hero', { ...hero, reach: 120, glow: true }, [400, 220])
+await gif('colors-rose.gif', 'card', { ...card, density: 3, glow: true, colors: palettes.rose })
+await s.close()

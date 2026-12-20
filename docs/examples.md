@@ -58,7 +58,7 @@ Regenerate them with `npm run build && node scripts/render-ui.mjs` (needs Chrome
 
 ## Gallery: what the options do
 
-Every picture below is a real output of the core, drawn with `width: 240, height: 150` on a card.
+Every picture below is a Chrome render of the core output around a real component (a 240x150 notification card).
 
 **Seed** — a different string, a different garden (and the same string always gives the same one):
 
