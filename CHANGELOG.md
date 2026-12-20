@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/mariosakka/sprouts/compare/v0.3.2...v0.4.0) (2026-12-20)
+
+
+### Features
+
+* add glow, light pulses travelling along the vines ([#25](https://github.com/mariosakka/sprouts/issues/25)) ([6f826f5](https://github.com/mariosakka/sprouts/commit/6f826f5c6503806953291f20b65016746a2b0ac7))
+
 ## [0.3.2](https://github.com/mariosakka/sprouts/compare/v0.3.1...v0.3.2) (2026-12-20)
 
 
