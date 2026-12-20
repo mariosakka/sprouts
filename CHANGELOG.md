@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0](https://github.com/mariosakka/sprouts/compare/v0.7.0...v0.8.0) (2026-12-20)
+
+
+### Features
+
+* each sprout's light starts as soon as that sprout has grown ([60525ad](https://github.com/mariosakka/sprouts/commit/60525ad1f17e3344fd52cfcc7fdf98abfb853dd3))
+
 ## [0.7.0](https://github.com/mariosakka/sprouts/compare/v0.6.1...v0.7.0) (2026-12-20)
 
 
