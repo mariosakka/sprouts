@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, ElementRef, afterRenderEffect, inject, input } from '@angular/core'
-import { renderSproutsSvg, type Density, type Variant } from '@mariosakka/sprouts'
+import { layoutSprouts, renderSproutsSvg, type Density, type Variant } from '@mariosakka/sprouts'
 
 @Component({
   selector: 'sprouts',
@@ -23,9 +23,11 @@ export class SproutsComponent {
       const still = this.static(), glow = this.glow()
       const start = performance.now()
       let id = 0
+      const box = { seed, variant, density, reach, glow, width: el.parentElement?.clientWidth || 320, height: el.parentElement?.clientHeight || 200 }
+      const total = layoutSprouts(box).total
       const draw = (now: number) => {
-        const progress = still ? 1 : Math.min(1, (now - start) / 2800)
-        el.innerHTML = renderSproutsSvg({ seed, variant, density, reach, glow, phase: still ? 0.5 : (now - start) / 2400, width: el.parentElement?.clientWidth || 320, height: el.parentElement?.clientHeight || 200, progress })
+        const progress = still ? 1 : Math.min(1, (now - start) / total)
+        el.innerHTML = renderSproutsSvg({ ...box, phase: still ? 0.05 : (now - start) / 14000, progress })
         if (progress < 1 || (glow && !still)) id = requestAnimationFrame(draw)
       }
       id = requestAnimationFrame(draw)

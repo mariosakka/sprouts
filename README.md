@@ -2,6 +2,8 @@
 
 Deterministic botanical SVG art for live Vue, React, and Angular interfaces, or pre-rendered GIF/WebP assets.
 
+![Sprouts: curved vines, leaves and flowers growing around a card, with light travelling along the stems](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/glow-hero.gif)
+
 ## Packages
 
 - `@mariosakka/sprouts`: seed-based layout and SVG frame rendering.
