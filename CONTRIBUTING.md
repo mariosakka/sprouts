@@ -23,6 +23,8 @@ The pre-push hook runs typecheck, lint, tests and `gitleaks`, so install [gitlea
 
 Use [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`, ...). Release Please builds release PRs from them, so do not bump versions by hand. Details: [README](README.md) and [docs/testing.md](docs/testing.md).
 
+npm shows each package README as it was when that version was published, while GitHub shows `main`. A `docs:` commit makes no release, so it never reaches npm. Use `fix(docs):` for a change to `packages/*/README.md` that should be on npm, and keep their links and images absolute (a test checks this). Changes to the root README or `docs/` only need `docs:`.
+
 ## Pull requests
 
 Branch from `main`, keep the change focused, make sure `npm run check` passes, and describe what changed and why.
