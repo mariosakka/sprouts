@@ -106,7 +106,7 @@ Use the object as the `colors` prop or input (see each package), or under `"colo
 
 ## Light
 
-With `glow` the lights start once everything has grown, then travel along the stems and the flowers sway gently; they loop until the component unmounts. Reduced motion keeps the lights but stops them moving: `<Sprouts glow static={still} />`.
+With `glow` each sprout's light starts as soon as that sprout has grown and then travels along its stems on its own timing, while the flowers sway gently; they loop until the component unmounts. Reduced motion keeps the lights but stops them moving: `<Sprouts glow static={still} />`.
 
 ![lights travelling along the vines](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/glow-reach.gif)
 

@@ -33,7 +33,7 @@ The SVG is `width + 2 * reach` by `height + 2 * reach`, so place it offset by `-
 | `variant` | `'corners' \| 'edge' \| 'wrap' \| 'hang' \| 'climb' \| 'burst' \| 'auto'` | `'auto'` | Where the vines grow from; `auto` picks one from the seed |
 | `density` | `1 \| 2 \| 3` | `2` | About 3-4, 6-9 or 10-14 flowers |
 | `reach` | `number` | `56` | How far the vines extend past the box, in px (min 12) |
-| `glow` | `boolean` | `false` | Light pulses travel along the stems once everything has grown |
+| `glow` | `boolean` | `false` | Each sprout's light starts as soon as that sprout has grown, independently of the others |
 | `aura` | `boolean` | `true` | The soft halo around the travelling light. `false` keeps only the thin bright line |
 | `colors` | `{ vine?, leaf?, flowers?, glow? }` | teal, blue and gold | Repaint with `#rgb`/`#rrggbb`; `flowers` takes one colour or a list. Invalid values throw a `RangeError` |
 
@@ -43,7 +43,7 @@ The SVG is `width + 2 * reach` by `height + 2 * reach`, so place it offset by `-
 | --- | --- | --- |
 | `progress` | `1` | Growth, 0 to 1 |
 | `phase` | `0` | Flower sway and light position, 0 to 1 (wraps). One turn is 14 s of sway and 6 light passes |
-| `lightPhase` | `phase` x 6 | Position of one light pass, 0 to 1 (wraps); set it to move the lights without the sway |
+| `lightPhase` | follows `phase` | Moves the lights through one pass counted from the end of the growth, 0 to 1 (wraps); use it to loop frames without the sway |
 
 ## Recipes
 
@@ -82,7 +82,7 @@ const tick = (now: number) => {
 requestAnimationFrame(tick)
 ```
 
-To freeze the light at one spot, pass `lightPhase` instead:
+To place the lights at one spot of the loop, pass `lightPhase` instead (the frame should be fully grown):
 
 ```ts
 renderSproutsSvg({ seed: 'fern', width: 240, height: 150, density: 3, glow: true, lightPhase: 0.33 })
