@@ -31,9 +31,9 @@ Use your own `reach` value in place of 56 if you set one. More recipes (reduced 
 | --- | --- | --- | --- |
 | `seed` | `string \| number` | `1` | Same seed, same sprouts |
 | `variant` | `'corners' \| 'edge' \| 'wrap' \| 'hang' \| 'climb' \| 'burst' \| 'auto'` | `'auto'` | `auto` picks one from the seed |
-| `density` | `1 \| 2 \| 3` | `2` | Number of vines |
+| `density` | `1 \| 2 \| 3` | `2` | How many flowers: about 3-4, 6-9 or 10-14 |
 | `reach` | `number` | `56` | How far vines extend past the parent |
-| `glow` | `boolean` | `false` | Light pulses keep travelling along the grown vines. `static` shows one still frame of them |
+| `glow` | `boolean` | `false` | Light pulses keep travelling along the grown stems, and the flowers sway gently. `static` shows one still frame |
 | `static` | `boolean` | `false` | Skip the grow animation and show the final frame |
 
 ## Examples
@@ -87,7 +87,7 @@ A wider reach for a hero section (remember the matching CSS offset):
 .hero .sprouts { position: absolute; top: -120px; left: -120px; pointer-events: none; }
 ```
 
-Lights that travel along the vines once they have grown (the pulses loop until the component unmounts; `static` freezes them mid-vine):
+Lights that travel along the stems once they have grown (the pulses and the sway loop until the component unmounts; `static` freezes them mid-vine):
 
 ```tsx
 <Sprouts seed="about" glow />

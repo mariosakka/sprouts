@@ -18,10 +18,10 @@ The framework packages depend on the core, so you never install both.
 
 - **Seed**: any string or number. Use something stable per card or page (an id, a slug) so each one gets its own look that never changes between visits.
 - **Variant**: where the vines grow from. `corners`, `edge`, `wrap`, `hang`, `climb`, `burst`, or `auto` (default), which picks one from the seed.
-- **Density**: `1`, `2` or `3`, giving 3, 6 or 10 vines.
+- **Density**: `1`, `2` or `3`, giving about 3-4, 6-9 or 10-14 flowers on curved, leafy vines.
 - **Reach**: how far, in pixels, vines extend past the box (default 56, minimum 12). The SVG is `width + 2 * reach` by `height + 2 * reach`, with its origin at `-reach`.
-- **Progress**: 0 to 1, how much of the growth has played. The live components animate it over 2.8 seconds and stop at 1.
-- **Glow**: `glow: true` sends short light pulses along every fully grown vine. They are driven by `phase` (0 to 1, wraps), which the live components advance for you. Rendered GIF/WebP files with `glow` loop forever.
+- **Progress**: 0 to 1, how much of the growth has played. `layoutSprouts(...).total` is how many milliseconds the full growth takes (a few seconds); the live components animate it over that time and stop at 1.
+- **Glow**: `glow: true` sends short light pulses along every fully grown stem. They are driven by `phase` (0 to 1, wraps; one turn is 14 s, which also sways the flowers) or by `lightPhase` alone, and the live components advance `phase` for you. Rendered GIF/WebP files with `glow` loop forever.
 
 ## Placing the overlay (Vue, React, Angular)
 

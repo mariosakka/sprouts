@@ -23,11 +23,12 @@ const layout = layoutSprouts({ seed: 'hello', width: 320, height: 200 })
 | `seed` | `string \| number` | required | Same seed, same output |
 | `width`, `height` | `number` | required | Size of the box the sprouts surround |
 | `variant` | `'corners' \| 'edge' \| 'wrap' \| 'hang' \| 'climb' \| 'burst' \| 'auto'` | `'auto'` | `auto` picks one from the seed |
-| `density` | `1 \| 2 \| 3` | `2` | Number of vines |
+| `density` | `1 \| 2 \| 3` | `2` | How many flowers: about 3-4, 6-9 or 10-14 |
 | `reach` | `number` | `56` | How far vines extend past the box (min 12) |
 | `progress` | `number` | `1` | Frame position, 0 to 1 (`renderSproutsSvg` only) |
-| `glow` | `boolean` | `false` | Light pulses travel along every fully grown vine |
-| `phase` | `number` | `0` | Where the lights are in their loop, 0 to 1 (wraps; `renderSproutsSvg` only) |
+| `glow` | `boolean` | `false` | Light pulses travel along every fully grown stem |
+| `phase` | `number` | `0` | Idle sway and light position, 0 to 1 (wraps). One turn is 14 s of sway and 6 light passes (`renderSproutsSvg` only) |
+| `lightPhase` | `number` | `phase` x 6 | Position of one light pass, 0 to 1 (wraps). Set it to loop the lights without the sway (`renderSproutsSvg` only) |
 
 The SVG is sized `width + 2 * reach` by `height + 2 * reach`, so position it offset by `-reach`. `SPROUT_VARIANTS` lists the variants.
 
@@ -64,18 +65,18 @@ Inspect the geometry and timings without drawing anything:
 ```ts
 import { layoutSprouts } from '@mariosakka/sprouts'
 
-const { variant, vines, total } = layoutSprouts({ seed: 'card-1', width: 320, height: 200, density: 3 })
-console.log(variant, vines.length, `${total} ms`)
+const { variant, vines, plants, total } = layoutSprouts({ seed: 'card-1', width: 320, height: 200, density: 3 })
+console.log(variant, vines.length, plants.length, `${total} ms`)
 ```
 
-Make light travel along the vines. `glow` draws a short bright dash on each grown vine; `phase` moves it, and it loops every whole number, so drive it from time:
+Make light travel along the stems. `glow` draws a short bright dash on each grown stem; `phase` moves it (and sways the flowers), and it loops every whole number, so drive it from time (one turn is 14 s):
 
 ```ts
 import { renderSproutsSvg } from '@mariosakka/sprouts'
 
 const box = document.querySelector('#box')!
 const tick = (now: number) => {
-  box.innerHTML = renderSproutsSvg({ seed: 'hero', width: 480, height: 240, variant: 'burst', density: 3, glow: true, phase: now / 2400 })
+  box.innerHTML = renderSproutsSvg({ seed: 'hero', width: 480, height: 240, variant: 'burst', density: 3, glow: true, phase: now / 14000 })
   requestAnimationFrame(tick)
 }
 requestAnimationFrame(tick)
@@ -86,7 +87,7 @@ requestAnimationFrame(tick)
 A still frame with the lights caught mid-vine (no animation loop needed):
 
 ```ts
-renderSproutsSvg({ seed: 'fern', width: 240, height: 150, density: 3, glow: true, phase: 0.33 })
+renderSproutsSvg({ seed: 'fern', width: 240, height: 150, density: 3, glow: true, lightPhase: 0.33 })
 ```
 
 ![still frame with lights on the vines](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/glow-phase-1.png)

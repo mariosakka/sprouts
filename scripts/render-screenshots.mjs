@@ -26,11 +26,12 @@ const examples = {
 for (const [pkg, items] of Object.entries(examples)) for (const [name, o] of Object.entries(items)) await still(`${pkg}-${name}.png`, o)
 
 // galleries used by docs/examples.md
+for (const v of ['corners', 'edge', 'wrap', 'hang', 'climb', 'burst']) await still(`variant-${v}.png`, { ...small, seed: 'fern', variant: v, density: 3 })
 for (const s of ['moss', 'fern', 'ivy']) await still(`seed-${s}.png`, { ...small, seed: s })
 for (const d of [1, 2, 3]) await still(`density-${d}.png`, { ...small, seed: 'fern', density: d })
 for (const r of [24, 56, 120]) await still(`reach-${r}.png`, { ...small, seed: 'fern', reach: r })
 for (const [i, p] of [0, 0.35, 0.7, 1].entries()) await still(`progress-${i}.png`, { ...small, seed: 'fern', density: 3, progress: p })
-for (const [i, p] of [0, 0.33, 0.66].entries()) await still(`glow-phase-${i}.png`, { ...small, seed: 'fern', density: 3, glow: true, phase: p })
+for (const [i, p] of [0, 0.33, 0.66].entries()) await still(`glow-phase-${i}.png`, { ...small, seed: 'fern', density: 3, glow: true, lightPhase: p })
 
 // GIFs: grow-once files, and glow files that loop forever
 const gif = async (name, o) => writeFile(out(name), await renderAnimation({ format: 'gif', fps: 15, ...o }))

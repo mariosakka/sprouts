@@ -12,7 +12,17 @@ Every picture below is a real output of the core, drawn with `width: 240, height
 | --- | --- | --- |
 | ![moss](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/seed-moss.png) | ![fern](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/seed-fern.png) | ![ivy](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/seed-ivy.png) |
 
-**Density** — 3, 6 or 10 vines:
+**Variant** — where the vines grow from (`corners`, `edge`, `wrap`, `hang`, `climb`, `burst`; `auto` picks one from the seed):
+
+| corners | edge | wrap |
+| --- | --- | --- |
+| ![corners](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/variant-corners.png) | ![edge](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/variant-edge.png) | ![wrap](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/variant-wrap.png) |
+
+| hang | climb | burst |
+| --- | --- | --- |
+| ![hang](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/variant-hang.png) | ![climb](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/variant-climb.png) | ![burst](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/variant-burst.png) |
+
+**Density** — about 3-4, 6-9 or 10-14 flowers:
 
 | density: 1 | density: 2 | density: 3 |
 | --- | --- | --- |
@@ -30,15 +40,15 @@ Every picture below is a real output of the core, drawn with `width: 240, height
 | --- | --- | --- | --- |
 | ![progress 0](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/progress-0.png) | ![progress 1](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/progress-1.png) | ![progress 2](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/progress-2.png) | ![progress 3](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/progress-3.png) |
 
-**Glow phase** — with `glow: true` the lights sit at a different place for each `phase`:
+**Light position** — with `glow: true` the lights sit at a different place for each `lightPhase`:
 
-| phase: 0 | phase: 0.33 | phase: 0.66 |
+| lightPhase: 0 | lightPhase: 0.33 | lightPhase: 0.66 |
 | --- | --- | --- |
 | ![glow phase 0](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/glow-phase-0.png) | ![glow phase 1](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/glow-phase-1.png) | ![glow phase 2](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/glow-phase-2.png) |
 
 ## Light travelling along the vines (any framework)
 
-`glow` sends short bright pulses along every vine once it has grown. They loop until the component unmounts, and `static` freezes them mid-vine for reduced motion.
+`glow` sends short bright pulses along every stem once it has grown, and the flowers sway gently. They loop until the component unmounts, and `static` freezes them mid-vine for reduced motion.
 
 ```vue
 <!-- Vue -->
@@ -69,14 +79,14 @@ Reduced motion keeps the glow but stops it moving: `<Sprouts glow static={still}
 
 ## Drive the lights yourself (core)
 
-`phase` wraps every whole number, so time works directly:
+`phase` wraps every whole number (one turn is 14 s of flower sway and 6 light passes), so time works directly:
 
 ```ts
 import { renderSproutsSvg } from '@mariosakka/sprouts'
 
 const box = document.querySelector('#box')!
 const tick = (now: number) => {
-  box.innerHTML = renderSproutsSvg({ seed: 'hero', width: 480, height: 240, variant: 'burst', density: 3, glow: true, phase: now / 2400 })
+  box.innerHTML = renderSproutsSvg({ seed: 'hero', width: 480, height: 240, variant: 'burst', density: 3, glow: true, phase: now / 14000 })
   requestAnimationFrame(tick)
 }
 requestAnimationFrame(tick)

@@ -1,3 +1,5 @@
+import { parsePath } from '../garden/anchor.js'
+import { easeOut, petalPhase, phase, ramp } from '../garden/timeline.js'
 import type { FlowerGeometry } from '../garden/types.js'
 
 export interface FlowerRenderOptions {
@@ -9,7 +11,95 @@ export interface FlowerRenderOptions {
   swayTime?: number
 }
 
+const n = (v: number): string => String(Math.round(v * 1e4) / 1e4)
+const lengths = new Map<string, number>()
+/** Real path length in px (librsvg ignores pathLength). */
+const len = (d: string): number => {
+  let l = lengths.get(d)
+  if (l === undefined) lengths.set(d, (l = Math.max(0.01, parsePath(d.replace(/Z$/i, '')).total)))
+  return l
+}
+/** `stroke-dasharray`/offset that draws `1 - hidden` of the path from its start. */
+const dash = (d: string, hidden: number): string => {
+  const l = len(d)
+  return `stroke-dasharray="${n(l)} ${n(l * 2)}" stroke-dashoffset="${n(hidden * l)}"`
+}
+
+/** CSS `ease-in-out` = cubic-bezier(.42, 0, .58, 1), solved for x by bisection. */
+function easeInOut(x: number): number {
+  const bez = (a: number, b: number, t: number): number => 3 * a * (1 - t) ** 2 * t + 3 * b * (1 - t) * t * t + t ** 3
+  let lo = 0
+  let hi = 1
+  for (let i = 0; i < 24; i++) {
+    const mid = (lo + hi) / 2
+    if (bez(0.42, 0.58, mid) < x) lo = mid
+    else hi = mid
+  }
+  return bez(0, 1, (lo + hi) / 2)
+}
+
+/** garden-sway: -2.5deg..2.5deg, 7s ease-in-out alternate, delay `-(seed % 7)s`. */
+function swayAngle(seed: number, time: number): number {
+  const t = (((time + (seed % 7)) % 14) + 14) % 14
+  return -2.5 + 5 * easeInOut(t < 7 ? t / 7 : (14 - t) / 7)
+}
+
 /** One flower with its receptacle at the origin, drawn at plant progress 0..1. Pure; returns SVG markup (a <g>, with its own <defs>). */
-export function renderFlower(_geometry: FlowerGeometry, _progress: number, _options: FlowerRenderOptions): string {
-  throw new Error('renderFlower: not implemented')
+export function renderFlower(geometry: FlowerGeometry, progress: number, options: FlowerRenderOptions): string {
+  const g = geometry
+  const pal = g.palette
+  const id = options.uid
+  const ph = phase(progress)
+  const open = g.closed ? 0 : ph.open
+  const perLayer = g.petals.length / g.layers
+  const swell = g.closed ? 0.6 : 0.42
+  const bud = easeOut(ph.bud)
+  const stops = (c: readonly string[]): string => `<stop offset="0" stop-color="${c[0]}"/><stop offset=".55" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/>`
+  const grad = (k: string, c: readonly string[]): string => `<radialGradient id="${id}-${k}" cx="50%" cy="100%" r="100%">${stops(c)}</radialGradient>`
+  const defs =
+    `<defs>${grad('o', pal.outer)}${grad('i', pal.inner)}` +
+    `<radialGradient id="${id}-g"><stop offset="0" stop-color="${pal.glow}" stop-opacity=".32"/><stop offset="1" stop-color="${pal.glow}" stop-opacity="0"/></radialGradient></defs>`
+
+  const glowOp = ramp(open, 0.3, 1)
+  const glow = glowOp > 0 ? `<circle r="${n(g.glowR)}" fill="url(#${id}-g)" opacity="${n(glowOp)}"/>` : ''
+
+  const calyx = easeOut(ph.calyx)
+  const sepals = calyx > 0
+    ? g.sepals.map((s) => `<path d="${s.d}" fill="${pal.sepal}" stroke="#4fa6ba" stroke-opacity=".5" stroke-width=".6" transform="rotate(${n(s.angle * (0.35 + 0.65 * open))}) scale(${n(calyx)})"/>`).join('')
+    : ''
+
+  const petals = g.petals.map((p) => {
+    const grow = petalPhase(open, p.layer, g.layers, p.index, perLayer)
+    const scale = swell * bud + (1 - swell) * grow
+    if (scale < 1e-4) return ''
+    const vein = ramp(grow, 0.7, 1)
+    return (
+      `<g transform="rotate(${n(p.angle * (0.12 + 0.88 * grow))}) scale(${n(scale)})">` +
+      (bud > 0.001 ? `<path d="${p.d}" fill="url(#${id}-${p.layer ? 'i' : 'o'})" opacity="${n(bud)}"/>` : '') +
+      `<path d="${p.d}" fill="none" stroke="${pal.edge}" stroke-width=".9" stroke-linejoin="round" ${dash(p.d, 1 - ramp(grow, 0, 0.85))}/>` +
+      (vein > 0.001 ? `<path d="${p.veins}" fill="none" stroke="${pal.vein}" stroke-opacity=".5" stroke-width=".8" stroke-linecap="round" opacity="${n(vein)}"/>` : '') +
+      '</g>'
+    )
+  }).join('')
+
+  const rec = easeOut(ph.calyx)
+  const disk = easeOut(ramp(open, 0.1, 0.6))
+  const centre =
+    (rec > 0 ? `<circle r="${n(g.receptacleR)}" fill="${pal.sepal}" transform="scale(${n(rec)})"/>` : '') +
+    (disk > 0 ? `<circle r="${n(g.centerR)}" fill="${pal.center}" transform="scale(${n(disk)})"/>` : '')
+
+  const pollen = ph.pollen
+  const stamens = g.stamens.map((st) => {
+    const out: string[] = []
+    if (ph.stamen > 0.001) out.push(`<path d="${st.filament}" fill="none" stroke="${pal.filament}" stroke-width="1.1" stroke-linecap="round" ${dash(st.filament, 1 - ph.stamen)}/>`)
+    if (pollen > 0) {
+      out.push(`<circle cx="${st.ax}" cy="${st.ay}" r="${st.r}" fill="${pal.anther}" opacity="${n(pollen)}" transform="translate(${st.ax} ${st.ay}) scale(${n(easeOut(pollen))}) translate(${-st.ax} ${-st.ay})"/>`)
+      const dy = n((1 - pollen) * -4)
+      for (const k of st.specks) out.push(`<circle cx="${k.x}" cy="${k.y}" r="${k.r}" fill="${pal.pollen}" opacity="${n(pollen)}" transform="translate(0 ${dy})"/>`)
+    }
+    return out.join('')
+  }).join('')
+
+  const sway = options.idle ? ` transform="rotate(${n(swayAngle(g.seed, options.swayTime ?? 0))})"` : ''
+  return `<g>${defs}${glow}<g${sway}>${sepals}${petals}${centre}${stamens}</g></g>`
 }
