@@ -2,6 +2,88 @@
 
 Every snippet is a complete recipe. Copy it, then adjust the seed and CSS.
 
+## Gallery: what the options do
+
+Every picture below is a real output of the core, drawn with `width: 240, height: 150` on a card.
+
+**Seed** — a different string, a different garden (and the same string always gives the same one):
+
+| seed: "moss" | seed: "fern" | seed: "ivy" |
+| --- | --- | --- |
+| ![moss](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/seed-moss.png) | ![fern](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/seed-fern.png) | ![ivy](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/seed-ivy.png) |
+
+**Density** — 3, 6 or 10 vines:
+
+| density: 1 | density: 2 | density: 3 |
+| --- | --- | --- |
+| ![density 1](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/density-1.png) | ![density 2](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/density-2.png) | ![density 3](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/density-3.png) |
+
+**Reach** — how far the vines extend past the box (the image grows with it):
+
+| reach: 24 | reach: 56 (default) | reach: 120 |
+| --- | --- | --- |
+| ![reach 24](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/reach-24.png) | ![reach 56](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/reach-56.png) | ![reach 120](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/reach-120.png) |
+
+**Progress** — the growth at 0, 0.35, 0.7 and 1. The live components animate this for you; the renderer and core let you pick any frame:
+
+| progress: 0 | progress: 0.35 | progress: 0.7 | progress: 1 |
+| --- | --- | --- | --- |
+| ![progress 0](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/progress-0.png) | ![progress 1](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/progress-1.png) | ![progress 2](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/progress-2.png) | ![progress 3](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/progress-3.png) |
+
+**Glow phase** — with `glow: true` the lights sit at a different place for each `phase`:
+
+| phase: 0 | phase: 0.33 | phase: 0.66 |
+| --- | --- | --- |
+| ![glow phase 0](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/glow-phase-0.png) | ![glow phase 1](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/glow-phase-1.png) | ![glow phase 2](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/glow-phase-2.png) |
+
+## Light travelling along the vines (any framework)
+
+`glow` sends short bright pulses along every vine once it has grown. They loop until the component unmounts, and `static` freezes them mid-vine for reduced motion.
+
+```vue
+<!-- Vue -->
+<Sprouts seed="about" glow />
+```
+
+```tsx
+// React
+<Sprouts seed="about" glow />
+```
+
+```html
+<!-- Angular -->
+<sprouts seed="about" [glow]="true" />
+```
+
+![lights travelling along the vines](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/glow-about.gif)
+
+A hero with a wide reach (remember the matching CSS offset of `-120px`):
+
+```tsx
+<Sprouts seed="hero" variant="burst" density={3} reach={120} glow />
+```
+
+![glowing hero with wide reach](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/glow-reach.gif)
+
+Reduced motion keeps the glow but stops it moving: `<Sprouts glow static={still} />`.
+
+## Drive the lights yourself (core)
+
+`phase` wraps every whole number, so time works directly:
+
+```ts
+import { renderSproutsSvg } from '@mariosakka/sprouts'
+
+const box = document.querySelector('#box')!
+const tick = (now: number) => {
+  box.innerHTML = renderSproutsSvg({ seed: 'hero', width: 480, height: 240, variant: 'burst', density: 3, glow: true, phase: now / 2400 })
+  requestAnimationFrame(tick)
+}
+requestAnimationFrame(tick)
+```
+
+![lights travelling along the vines](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/glow-hero.gif)
+
 ## Respect reduced motion (any framework)
 
 Skip the grow animation for users who ask for less motion.
@@ -58,6 +140,8 @@ import { renderSproutsSvg } from '@mariosakka/sprouts'
 await writeFile('hero.svg', renderSproutsSvg({ seed: 'hero', width: 600, height: 300, variant: 'burst', density: 3 }))
 ```
 
+![hero.svg](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/core-hero.png)
+
 ## Scrub the growth yourself (core)
 
 `progress` is just a number, so you can drive it from scroll, a slider or a test.
@@ -90,3 +174,20 @@ npx sprouts render --config sprouts.config.json
 ```
 
 Use the resulting file as an ordinary `<img>`. The animation plays once and holds its last frame.
+
+![hero.webp / card.gif](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/renderer-hero.png)
+
+![grow-once GIF](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/grow-hero.gif)
+
+
+## Glowing GIFs (renderer)
+
+Add `"glow": true` to an asset. The file then **loops forever**: it grows, the lights travel one full cycle, and it starts again (a GIF cannot loop only part of itself). Without `glow`, files grow once and hold the last frame.
+
+```json
+{ "assets": [{ "output": "public/sprouts/glow.gif", "format": "gif", "width": 320, "height": 200, "seed": "card", "variant": "corners", "density": 3, "glow": true }] }
+```
+
+![glow GIF](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/glow-card.gif)
+
+From code: `await renderAnimation({ format: 'gif', seed: 'card', width: 320, height: 200, glow: true })`.

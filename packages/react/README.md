@@ -33,6 +33,7 @@ Use your own `reach` value in place of 56 if you set one. More recipes (reduced 
 | `variant` | `'corners' \| 'edge' \| 'wrap' \| 'hang' \| 'climb' \| 'burst' \| 'auto'` | `'auto'` | `auto` picks one from the seed |
 | `density` | `1 \| 2 \| 3` | `2` | Number of vines |
 | `reach` | `number` | `56` | How far vines extend past the parent |
+| `glow` | `boolean` | `false` | Light pulses keep travelling along the grown vines. `static` shows one still frame of them |
 | `static` | `boolean` | `false` | Skip the grow animation and show the final frame |
 
 ## Examples
@@ -85,5 +86,21 @@ A wider reach for a hero section (remember the matching CSS offset):
 ```css
 .hero .sprouts { position: absolute; top: -120px; left: -120px; pointer-events: none; }
 ```
+
+Lights that travel along the vines once they have grown (the pulses loop until the component unmounts; `static` freezes them mid-vine):
+
+```tsx
+<Sprouts seed="about" glow />
+```
+
+![lights travelling along the vines](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/glow-about.gif)
+
+Combine it with a wide reach for a hero:
+
+```tsx
+<Sprouts seed="hero" variant="burst" density={3} reach={120} glow />
+```
+
+![glowing hero sprouts with a wide reach](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/glow-reach.gif)
 
 Part of [Sprouts](https://github.com/mariosakka/sprouts). MIT licensed. Geometry comes from [`@mariosakka/sprouts`](https://www.npmjs.com/package/@mariosakka/sprouts).

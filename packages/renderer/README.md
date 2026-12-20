@@ -22,7 +22,7 @@ Create `sprouts.config.json`:
 npx sprouts render --config sprouts.config.json
 ```
 
-Each asset needs `output`, `format` (`gif` or `webp`), `width`, `height` and `seed`; optional `variant`, `density`, `reach` and `fps` (default 20). `--config` defaults to `sprouts.config.json`.
+Each asset needs `output`, `format` (`gif` or `webp`), `width`, `height` and `seed`; optional `variant`, `density`, `reach`, `glow` and `fps` (default 20). `--config` defaults to `sprouts.config.json`.
 
 ## API
 
@@ -34,7 +34,7 @@ const buffer = await renderAnimation({ format: 'gif', seed: 'hero', width: 600, 
 await writeFile('hero.gif', buffer)
 ```
 
-`renderAnimation` accepts the core options plus `format`, `fps` and `holdMs` (final-frame hold, default 350 ms) and resolves to a `Buffer`. Output is `width + 2 * reach` by `height + 2 * reach` pixels.
+`renderAnimation` accepts the core options plus `format`, `fps` and `holdMs` (final-frame hold, default 350 ms, ignored with `glow`) and resolves to a `Buffer`. Output is `width + 2 * reach` by `height + 2 * reach` pixels.
 
 ## Examples
 
@@ -81,6 +81,18 @@ for (const slug of ['about', 'work', 'contact']) {
   await writeFile(`public/sprouts/${slug}.webp`, await renderAnimation({ format: 'webp', seed: slug, width: 400, height: 240, variant: 'edge' }))
 }
 ```
+
+Add travelling lights with `glow`. A plain file grows once and holds; a glow file **loops forever** (it grows, the lights travel one full cycle, then it starts again, because a GIF cannot loop only a part):
+
+```json
+{ "assets": [{ "output": "public/sprouts/glow.gif", "format": "gif", "width": 320, "height": 200, "seed": "card", "variant": "corners", "density": 3, "glow": true }] }
+```
+
+![glow GIF](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/glow-card.gif)
+
+For comparison, the same kind of asset without `glow` grows once and stays:
+
+![grow-once GIF](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/grow-hero.gif)
 
 Part of [Sprouts](https://github.com/mariosakka/sprouts). MIT licensed.
 
