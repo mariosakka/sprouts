@@ -1,59 +1,3 @@
-
-/** Options for `useGrow`. */
-export interface GrowOptions {
-  /** Stay grown once visible (default true). */
-  once?: boolean
-  /** IntersectionObserver threshold (default 0.2). */
-  threshold?: number
-}
-
-/** Props shared by Bloom, Cornflower, Bud and Leaf (each renders an SVG `<g>`). */
-export interface ArtProps {
-  /** Override growth; default inherits the parent Vine, else the element's own visibility. */
-  grown?: boolean
-  /** Scale. */
-  size?: number
-  /** Animation delay in ms. */
-  delay?: number
-  x?: number
-  y?: number
-  /** Degrees. */
-  rotate?: number
-  /** Fully visible, no animation. */
-  isStatic?: boolean
-}
-
-/** Props of Vine, the `<svg>` that grows along `path` and drives its children. */
-export interface VineProps {
-  /** SVG path `d`. */
-  path: string
-  /** Stem growth in ms (default 2400). */
-  duration?: number
-  grown?: boolean
-  /** Width as a multiple of the parent width (default 1). */
-  size?: number
-  delay?: number
-  /** Default `0 0 400 600`. */
-  viewBox?: string
-  isStatic?: boolean
-}
-
-/** Shared gradient ids an overlay provides to its plants (see `DEFS_KEY`). */
-export interface GardenDefs {
-  /** Id prefix of the `-o`, `-i`, `-g` gradients for a palette, or null when the overlay has none (the flower draws its own). */
-  flower: (palette: Palette) => string | null
-  /** Id of the leaf gradient. */
-  leaf: string
-  /** Glow radius as a multiple of the petal extent. */
-  glow: number
-}
-
-/** What a Vine provides to the art components inside it. */
-export interface GardenContext {
-  grown: boolean
-  isStatic: boolean
-}
-
 export interface Pt {
   x: number
   y: number
@@ -187,15 +131,6 @@ export interface GrowthPhase {
   idle: boolean
 }
 
-export interface TimelineOptions {
-  /** Whole vine-to-pollen sequence in ms (default 3200). */
-  duration?: number
-  /** Wait before playing, ms. */
-  delay?: number
-  /** Jump straight to the final state. */
-  isStatic?: boolean | boolean
-}
-
 export interface PlantSpec {
   species: Species
   seed: number
@@ -239,58 +174,10 @@ export interface PlantGeometry {
   bounds: { x0: number; x1: number; y0: number; y1: number }
 }
 
-export interface PlantProps extends Omit<PlantSpec, 'seed'> {
-  seed?: number
-  grown?: boolean
-  delay?: number
-  duration?: number
-  isStatic?: boolean
-  /** Drive the whole plant manually (0..1) instead of the timeline. */
-  progress?: number
-  /** Gentle idle sway once fully grown (default false; Sprouts enables it only for a few plants near the viewport). */
-  sway?: boolean
-}
-
-export interface FlowerProps extends ArtProps {
-  species?: Species
-  seed?: number
-  bud?: boolean
-  duration?: number
-  /** Drive the flower manually (0..1). */
-  progress?: number
-}
-
-/** Props of the species wrappers Bloom, Cornflower, Bell, ForgetMeNot, Daisy. */
-export interface SpeciesProps extends ArtProps {
-  seed?: number
-  bud?: boolean
-  duration?: number
-  progress?: number
-}
-
 /** Arrangement of a `Sprouts` overlay; `auto` picks one from the seed. */
 export type SproutVariant = 'corners' | 'edge' | 'wrap' | 'hang' | 'climb' | 'burst'
 /** 1 = about 3-4 flowers, 2 = about 6-9, 3 = about 10-14 per parent. */
 export type SproutDensity = 1 | 2 | 3
-/** `visible`: grows once when ~25% of the parent is visible; `active`: grows once `active` is true; `manual`: `progress` drives it. */
-export type SproutTrigger = 'visible' | 'active' | 'manual'
-
-export interface SproutsProps {
-  seed?: string | number
-  variant?: SproutVariant | 'auto'
-  density?: SproutDensity
-  trigger?: SproutTrigger
-  /** With `trigger="active"`: start growing when this becomes true (never retracts). */
-  active?: boolean
-  /** With `trigger="manual"`: whole overlay progress 0..1. */
-  progress?: number
-  /** Width in px of the ring around the parent the art may use (default 56 from 640px wide, 32 on phones). */
-  reach?: number
-  /** Final grown state, no animation. */
-  isStatic?: boolean
-  /** Opt-in idle sway once grown; globally capped to a few plants nearest the viewport. */
-  sway?: boolean
-}
 
 export interface SproutLayoutOptions {
   seed: string | number

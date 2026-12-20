@@ -28,3 +28,20 @@ test('glow lights only grown stems and moves with phase', () => {
   expect(pulses(renderSproutsSvg({ ...o, progress: 1 }))).toBe(0)
   expect(renderSproutsSvg({ ...o, glow: false })).not.toContain('#f2b632')
 })
+
+const c = { seed: 'c', width: 320, height: 200, density: 3 as const, glow: true }
+
+test('colors repaint without changing the geometry', () => {
+  const plain = renderSproutsSvg(c)
+  const painted = renderSproutsSvg({ ...c, colors: { vine: '#a03030', leaf: '#336622', flowers: ['#ff69b4', '#ffd700'], glow: '#00ffcc' } })
+  expect(painted).not.toBe(plain)
+  for (const hex of ['#a03030', '#336622', '#ff69b4', '#ffd700', '#00ffcc']) expect(painted).toContain(hex)
+  expect(painted).not.toContain('#26788d')
+  expect(painted.match(/ d="[^"]+"/g)).toEqual(plain.match(/ d="[^"]+"/g))
+  expect(renderSproutsSvg({ ...c, colors: {} })).toBe(plain)
+})
+
+test('colors reject anything that is not hex', () => {
+  expect(() => renderSproutsSvg({ ...c, colors: { vine: 'red" onload="x' } })).toThrow(RangeError)
+  expect(() => renderSproutsSvg({ ...c, colors: { flowers: [] } })).toThrow(RangeError)
+})
