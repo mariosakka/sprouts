@@ -25,6 +25,10 @@ Place it inside a `position: relative` parent that has a size. The overlay ships
 
 Use your own `reach` value in place of 56 if you set one. More recipes (reduced motion, one seed per list item) are in the [examples](https://github.com/mariosakka/sprouts/blob/main/docs/examples.md) and the [guide](https://github.com/mariosakka/sprouts/blob/main/docs/guide.md).
 
+More on real pages (hero, pricing, profile, login, 404, dashboard) in [docs/examples.md](https://github.com/mariosakka/sprouts/blob/main/docs/examples.md#on-real-pages).
+
+![landing hero with glowing sprouts](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/ui-hero.gif)
+
 ## Props
 
 | Prop | Type | Default | Notes |

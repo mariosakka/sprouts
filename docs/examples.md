@@ -2,6 +2,60 @@
 
 Every snippet is a complete recipe. Copy it, then adjust the seed and CSS.
 
+## On real pages
+
+The sprouts are drawn around a real element, measured from the page (the card, form or panel itself), with `glow` on. Each one is a Chrome render of a small mock page; the GIF shows the vines growing, then the light looping.
+
+### Landing hero
+
+Sprouts burst out around the headline and buttons. Options: `burst`, density 3, reach 90.
+
+![Landing hero still](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/ui-hero.png)
+
+![Landing hero growing and glowing](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/ui-hero.gif)
+
+### Pricing card
+
+Highlight the recommended plan without touching the layout. Options: `corners`, density 3.
+
+![Pricing card still](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/ui-pricing.png)
+
+![Pricing card growing and glowing](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/ui-pricing.gif)
+
+### Profile card
+
+The vine wraps the card edge. Options: `wrap`, density 2, reach 44.
+
+![Profile card still](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/ui-profile.png)
+
+![Profile card growing and glowing](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/ui-profile.gif)
+
+### Sign-in form
+
+A garland along the top of the form. Options: `edge`, density 2.
+
+![Sign-in form still](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/ui-login.png)
+
+![Sign-in form growing and glowing](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/ui-login.gif)
+
+### 404 page
+
+Vines hang from the top around the message. Options: `hang`, density 2, reach 90.
+
+![404 page still](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/ui-notfound.png)
+
+![404 page growing and glowing](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/ui-notfound.gif)
+
+### Empty state
+
+Sprouts climb the side of an empty panel. Options: `climb`, density 2.
+
+![Empty state still](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/ui-dashboard.png)
+
+![Empty state growing and glowing](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/ui-dashboard.gif)
+
+Regenerate them with `npm run build && node scripts/render-ui.mjs` (needs Chrome).
+
 ## Gallery: what the options do
 
 Every picture below is a real output of the core, drawn with `width: 240, height: 150` on a card.

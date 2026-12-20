@@ -16,6 +16,10 @@ const svg = renderSproutsSvg({ seed: 'hello', width: 320, height: 200, progress:
 const layout = layoutSprouts({ seed: 'hello', width: 320, height: 200 })
 ```
 
+More on real pages (hero, pricing, profile, login, 404, dashboard) in [docs/examples.md](https://github.com/mariosakka/sprouts/blob/main/docs/examples.md#on-real-pages).
+
+![landing hero with glowing sprouts](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/ui-hero.gif)
+
 ## Options
 
 | Option | Type | Default | Notes |
