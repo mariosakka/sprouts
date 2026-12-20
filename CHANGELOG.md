@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.7.0](https://github.com/mariosakka/sprouts/compare/v0.6.1...v0.7.0) (2026-12-20)
+
+
+### Features
+
+* aura option to drop the halo around the travelling light ([8bdb6f6](https://github.com/mariosakka/sprouts/commit/8bdb6f6cc52856c00af3bf6d6b3cd89da6acedfc))
+
+
+### Bug Fixes
+
+* light only appears once everything has grown ([ab7ea8e](https://github.com/mariosakka/sprouts/commit/ab7ea8eed2a59dd9c2f88b92c513ea115c8db108))
+
 ## [0.6.1](https://github.com/mariosakka/sprouts/compare/v0.6.0...v0.6.1) (2026-12-20)
 
 
