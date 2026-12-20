@@ -1,10 +1,16 @@
 # @mariosakka/sprouts-vue
 
-Live Vue overlay that grows deterministic botanical SVG sprouts around its parent element. Decorative only (`aria-hidden`). Requires Vue 3.5+.
+A decorative Vue overlay that grows curved, leafy vines and flowers around its parent element, deterministic per `seed`. Requires Vue 3.5+. Part of [Sprouts](https://github.com/mariosakka/sprouts).
+
+![Sprouts growing around a card, with light travelling along the stems](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/glow-about.gif)
+
+## Install
 
 ```sh
 npm install @mariosakka/sprouts-vue
 ```
+
+## Quick start
 
 ```vue
 <script setup lang="ts">
@@ -19,38 +25,55 @@ import { Sprouts } from '@mariosakka/sprouts-vue'
 </template>
 ```
 
-Place it inside a `position: relative` parent that has a size. The overlay ships no CSS, so offset it by the reach (default 56px) to let the vines grow around the parent:
+The overlay is an SVG that is bigger than its parent by `reach` on every side, and it ships no CSS. Put it in a `position: relative` parent that has a size, and offset it by the reach (56px by default):
 
 ```css
 .sprouts { position: absolute; top: -56px; left: -56px; pointer-events: none; }
 ```
 
-Use your own `reach` value in place of 56 if you set one. More recipes (reduced motion, one seed per list item) are in the [examples](https://github.com/mariosakka/sprouts/blob/main/docs/examples.md) and the [guide](https://github.com/mariosakka/sprouts/blob/main/docs/guide.md).
-
-More on real pages (hero, pricing, profile, login, 404, dashboard) in [docs/examples.md](https://github.com/mariosakka/sprouts/blob/main/docs/examples.md#on-real-pages).
-
-![landing hero with glowing sprouts](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/ui-hero.gif)
+It is `aria-hidden`; it does not read `prefers-reduced-motion` for you (see below).
 
 ## Props
 
-| Prop | Type | Default | Notes |
+| Prop | Type | Default | What it does |
 | --- | --- | --- | --- |
 | `seed` | `string \| number` | `1` | Same seed, same sprouts |
-| `variant` | `'corners' \| 'edge' \| 'wrap' \| 'hang' \| 'climb' \| 'burst' \| 'auto'` | `'auto'` | `auto` picks one from the seed |
-| `density` | `1 \| 2 \| 3` | `2` | How many flowers: about 3-4, 6-9 or 10-14 |
-| `reach` | `number` | `56` | How far vines extend past the parent |
-| `glow` | `boolean` | `false` | Light pulses keep travelling along the grown stems, and the flowers sway gently. `static` shows one still frame |
-| `colors` | `{ vine?, leaf?, flowers?, glow? }` | built-in teal, blue and gold | Repaint the sprouts with `#rgb`/`#rrggbb` colours: `flowers` is one colour or a list (each flower takes the next). Geometry does not change. See [examples](https://github.com/mariosakka/sprouts/blob/main/docs/examples.md#colours) |
-| `static` | `boolean` | `false` | Skip the grow animation and show the final frame |
+| `variant` | `'corners' \| 'edge' \| 'wrap' \| 'hang' \| 'climb' \| 'burst' \| 'auto'` | `'auto'` | Where the vines grow from; `auto` picks one from the seed |
+| `density` | `1 \| 2 \| 3` | `2` | About 3-4, 6-9 or 10-14 flowers |
+| `reach` | `number` | `56` | How far the vines extend past the parent, in px (min 12) |
+| `glow` | `boolean` | `false` | Light keeps travelling along the grown stems and the flowers sway. With `static` it is one still frame |
+| `colors` | `{ vine?, leaf?, flowers?, glow? }` | teal, blue and gold | Repaint with `#rgb`/`#rrggbb`; `flowers` takes one colour or a list. [Examples](https://github.com/mariosakka/sprouts/blob/main/docs/examples.md#colours) |
+| `static` | `boolean` | `false` | Skip the animation and show the final frame |
 
-## Examples
+## Recipes
 
-Final frames of the examples below:
+### Light along the vines
 
-![vue about example](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/vue-about.png)
-![vue hero example](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/vue-hero.png)
+```vue
+<Sprouts seed="about" glow />
+```
 
-One seed per list item, so every card keeps its own look:
+![lights travelling along the vines](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/glow-reach.gif)
+
+### Your own colours
+
+```vue
+<Sprouts seed="fern" :colors="{ flowers: ['#e8799a', '#f4b6c8'], leaf: '#4f7a3a' }" />
+```
+
+![the same sprouts in rose](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/colors-rose.png)
+
+### A wide hero
+
+A larger `reach` lets the vines wander far from the box. Offset the overlay by the same amount (`-120px`).
+
+```vue
+<Sprouts seed="hero" variant="burst" :density="3" :reach="120" glow />
+```
+
+### One seed per list item
+
+A stable id as the seed gives every card its own vines, identical on every visit.
 
 ```vue
 <li v-for="post in posts" :key="post.id" class="card">
@@ -59,12 +82,10 @@ One seed per list item, so every card keeps its own look:
 </li>
 ```
 
-Skip the animation for users who prefer reduced motion:
+### Reduced motion
 
 ```vue
 <script setup lang="ts">
-import { Sprouts } from '@mariosakka/sprouts-vue'
-
 const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 </script>
 
@@ -73,36 +94,18 @@ const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 </template>
 ```
 
-Restart the growth when the seed changes (the component does not restart on its own once it has finished):
+### Restart when the seed changes
+
+The component does not restart on its own once it has finished (or when any prop changes). Remount it with `key`:
 
 ```vue
 <Sprouts :key="seed" :seed="seed" />
 ```
 
-A wider reach for a hero section (remember the matching CSS offset):
+## Learn more
 
-```vue
-<Sprouts seed="hero" variant="burst" :density="3" :reach="120" />
-```
+- [Guide](https://github.com/mariosakka/sprouts/blob/main/docs/guide.md): concepts and placement.
+- [Examples](https://github.com/mariosakka/sprouts/blob/main/docs/examples.md): real pages, every option side by side, and recipes for the other packages.
+- [`@mariosakka/sprouts`](https://www.npmjs.com/package/@mariosakka/sprouts) holds the geometry; this package only draws it.
 
-```css
-.hero .sprouts { position: absolute; top: -120px; left: -120px; pointer-events: none; }
-```
-
-Lights that travel along the stems once they have grown (the pulses and the sway loop until the component unmounts; `static` freezes them mid-vine):
-
-```vue
-<Sprouts seed="about" glow />
-```
-
-![lights travelling along the vines](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/glow-about.gif)
-
-Combine it with a wide reach for a hero:
-
-```vue
-<Sprouts seed="hero" variant="burst" :density="3" :reach="120" glow />
-```
-
-![glowing hero sprouts with a wide reach](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/glow-reach.gif)
-
-Part of [Sprouts](https://github.com/mariosakka/sprouts). MIT licensed. Geometry comes from [`@mariosakka/sprouts`](https://www.npmjs.com/package/@mariosakka/sprouts).
+MIT licensed.
