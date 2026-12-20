@@ -39,6 +39,11 @@ Use your own `reach` value in place of 56 if you set one. More recipes (reduced 
 
 ## Examples
 
+Final frames of the examples below:
+
+![angular about example](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/angular-about.png)
+![angular hero example](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/angular-hero.png)
+
 One seed per list item, so every card keeps its own look:
 
 ```html

@@ -38,6 +38,12 @@ await writeFile('hero.gif', buffer)
 
 ## Examples
 
+Final frames of the examples below:
+
+![renderer hero example](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/renderer-hero.png)
+![renderer card example](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/renderer-card.png)
+![renderer about example](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/renderer-about.png)
+
 Render several assets with one command (`sprouts.config.json`):
 
 ```json

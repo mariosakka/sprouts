@@ -37,6 +37,11 @@ Use your own `reach` value in place of 56 if you set one. More recipes (reduced 
 
 ## Examples
 
+Final frames of the examples below:
+
+![react about example](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/react-about.png)
+![react hero example](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/react-hero.png)
+
 One seed per list item, so every card keeps its own look:
 
 ```tsx

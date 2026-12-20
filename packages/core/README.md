@@ -31,6 +31,11 @@ The SVG is sized `width + 2 * reach` by `height + 2 * reach`, so position it off
 
 ## Examples
 
+Final frames of the examples below:
+
+![core hero example](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/core-hero.png)
+![core card example](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/core-card.png)
+
 Write an SVG file from Node:
 
 ```ts
