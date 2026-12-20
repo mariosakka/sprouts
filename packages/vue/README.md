@@ -41,7 +41,7 @@ It is `aria-hidden`; it does not read `prefers-reduced-motion` for you (see belo
 | `variant` | `'corners' \| 'edge' \| 'wrap' \| 'hang' \| 'climb' \| 'burst' \| 'auto'` | `'auto'` | Where the vines grow from; `auto` picks one from the seed |
 | `density` | `1 \| 2 \| 3` | `2` | About 3-4, 6-9 or 10-14 flowers |
 | `reach` | `number` | `56` | How far the vines extend past the parent, in px (min 12) |
-| `glow` | `boolean` | `false` | Light keeps travelling along the grown stems and the flowers sway. With `static` it is one still frame |
+| `glow` | `boolean` | `false` | Once everything has grown, light keeps travelling along the stems and the flowers sway. With `static` it is one still frame |
 | `colors` | `{ vine?, leaf?, flowers?, glow? }` | teal, blue and gold | Repaint with `#rgb`/`#rrggbb`; `flowers` takes one colour or a list. [Examples](https://github.com/mariosakka/sprouts/blob/main/docs/examples.md#colours) |
 | `static` | `boolean` | `false` | Skip the animation and show the final frame |
 

@@ -33,7 +33,7 @@ The SVG is `width + 2 * reach` by `height + 2 * reach`, so place it offset by `-
 | `variant` | `'corners' \| 'edge' \| 'wrap' \| 'hang' \| 'climb' \| 'burst' \| 'auto'` | `'auto'` | Where the vines grow from; `auto` picks one from the seed |
 | `density` | `1 \| 2 \| 3` | `2` | About 3-4, 6-9 or 10-14 flowers |
 | `reach` | `number` | `56` | How far the vines extend past the box, in px (min 12) |
-| `glow` | `boolean` | `false` | Light pulses travel along every fully grown stem |
+| `glow` | `boolean` | `false` | Light pulses travel along the stems once everything has grown |
 | `colors` | `{ vine?, leaf?, flowers?, glow? }` | teal, blue and gold | Repaint with `#rgb`/`#rrggbb`; `flowers` takes one colour or a list. Invalid values throw a `RangeError` |
 
 `renderSproutsSvg` also takes the frame position:
