@@ -46,3 +46,11 @@ test('colors reject anything that is not hex', () => {
   expect(() => renderSproutsSvg({ ...c, colors: { vine: 'red" onload="x' } })).toThrow(RangeError)
   expect(() => renderSproutsSvg({ ...c, colors: { flowers: [] } })).toThrow(RangeError)
 })
+
+test('aura: false draws only the thin light, without the halo', () => {
+  const g = { seed: 'a', width: 320, height: 200, glow: true }
+  expect(renderSproutsSvg(g)).toContain('stroke-width="8"')
+  const bare = renderSproutsSvg({ ...g, aura: false })
+  expect(bare).not.toContain('stroke-width="8"')
+  expect(pulses(bare)).toBe(pulses(renderSproutsSvg(g)))
+})
