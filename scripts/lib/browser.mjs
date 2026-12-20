@@ -11,9 +11,11 @@ button,.btn{display:inline-block;font:600 14px "Segoe UI",system-ui,sans-serif;b
 
 const FPS = 20
 /** Frames of one asset: grow once, then one light pass (same timeline as the renderer package). */
-export const frames = (opts, n = layoutSprouts(opts).total) => {
-  const step = 1000 / FPS, count = Math.max(2, Math.ceil(n / step) + 1), cycle = Math.ceil(2300 / step)
-  return [...Array.from({ length: count }, (_, i) => ({ progress: i / (count - 1) })), ...Array.from({ length: cycle }, (_, i) => ({ progress: 1, lightPhase: i / cycle }))]
+export const frames = (opts) => {
+  const { total, vines } = layoutSprouts(opts), step = 1000 / FPS, cycle = Math.ceil(2300 / step)
+  // skip the blank wait before the first vine starts, so a loop does not open on an empty box
+  const from = Math.max(0, Math.min(...vines.map((v) => v.delay)) - step), count = Math.max(2, Math.ceil((total - from) / step) + 1)
+  return [...Array.from({ length: count }, (_, i) => ({ progress: (from + (total - from) * i / (count - 1)) / total })), ...Array.from({ length: cycle }, (_, i) => ({ progress: 1, lightPhase: i / cycle }))]
 }
 export const encodeGif = async (shots, width, height) => sharp(Buffer.concat(await Promise.all(shots.map((b) => sharp(b).removeAlpha().raw().toBuffer()))), { raw: { width, height: height * shots.length, channels: 3, pageHeight: height } })
   .gif({ loop: 0, delay: shots.map(() => Math.round(1000 / FPS)), colours: 128, effort: 7 }).toBuffer()
