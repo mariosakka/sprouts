@@ -9,14 +9,14 @@ button,.btn{display:inline-block;font:600 14px "Segoe UI",system-ui,sans-serif;b
 .sprouts{position:absolute;pointer-events:none;overflow:visible}.sprouts svg{display:block}.light{background:#f6f4ef}.dark{background:#0e1a13;color:#e9efe9}
 .card{background:#fff;border-radius:14px;box-shadow:0 1px 0 #ddd8cd,0 8px 24px #1d2a2212;overflow:hidden;height:100%}.muted{color:#6b776f;font-size:13px}`
 
-const FPS = 10
+const FPS = 20
 /** Frames of one asset: grow once, then one light pass (same timeline as the renderer package). */
 export const frames = (opts, n = layoutSprouts(opts).total) => {
   const step = 1000 / FPS, count = Math.max(2, Math.ceil(n / step) + 1), cycle = Math.ceil(2300 / step)
   return [...Array.from({ length: count }, (_, i) => ({ progress: i / (count - 1) })), ...Array.from({ length: cycle }, (_, i) => ({ progress: 1, lightPhase: i / cycle }))]
 }
 export const encodeGif = async (shots, width, height) => sharp(Buffer.concat(await Promise.all(shots.map((b) => sharp(b).removeAlpha().raw().toBuffer()))), { raw: { width, height: height * shots.length, channels: 3, pageHeight: height } })
-  .gif({ loop: 0, delay: shots.map(() => 1000 / FPS), colours: 128, effort: 7 }).toBuffer()
+  .gif({ loop: 0, delay: shots.map(() => Math.round(1000 / FPS)), colours: 128, effort: 7 }).toBuffer()
 
 export async function session() {
   const browser = await chromium.launch({ channel: 'chrome' })
