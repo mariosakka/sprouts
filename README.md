@@ -4,6 +4,10 @@ Deterministic botanical SVG art for live Vue, React, and Angular interfaces, or 
 
 ![Sprouts: curved vines, leaves and flowers growing around a card, with light travelling along the stems](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/glow-hero.gif)
 
+More on real pages (hero, pricing, profile, login, 404, dashboard) in [docs/examples.md](https://github.com/mariosakka/sprouts/blob/main/docs/examples.md#on-real-pages).
+
+![landing hero with glowing sprouts](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/ui-hero.gif)
+
 ## Packages
 
 - `@mariosakka/sprouts`: seed-based layout and SVG frame rendering.
