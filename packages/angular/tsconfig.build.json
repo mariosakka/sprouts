@@ -1,0 +1,1 @@
+{ "extends": "../../tsconfig.json", "compilerOptions": { "noEmit": false, "emitDeclarationOnly": true, "declarationMap": false, "outDir": "dist", "rootDir": "src", "paths": { "@mariosakka/sprouts": ["../core/dist/index.d.ts"] } }, "include": ["src"], "exclude": ["src/**/*.test.ts"] }
