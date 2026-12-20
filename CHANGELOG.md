@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.2](https://github.com/mariosakka/sprouts/compare/v0.8.1...v0.8.2) (2026-12-20)
+
+
+### Bug Fixes
+
+* ship .d.ts files in dist and point types at them ([773d43e](https://github.com/mariosakka/sprouts/commit/773d43e944d2536ab2a07f923255e42f4c9ed9d6))
+
 ## [0.8.1](https://github.com/mariosakka/sprouts/compare/v0.8.0...v0.8.1) (2026-12-20)
 
 
