@@ -3,10 +3,9 @@
 //   node scripts/render-ui.mjs [name ...]
 import { writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright-core'
-import sharp from 'sharp'
-import { layoutSprouts, renderSproutsSvg } from '../packages/core/dist/index.js'
+import { encodeGif, frames } from './lib/browser.mjs'
+import { renderSproutsSvg } from '../packages/core/dist/index.js'
 
-const FPS = 10
 const base = `*{box-sizing:border-box;margin:0}body{width:800px;height:460px;overflow:hidden;position:relative;font:15px/1.5 "Segoe UI",system-ui,sans-serif;color:#1d2a22}
 button,.btn{font:600 14px "Segoe UI",system-ui,sans-serif;border:0;border-radius:10px;padding:10px 18px;background:#2f6b45;color:#fff}
 .btn.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}
@@ -77,13 +76,9 @@ for (const [name, m] of Object.entries(mockups)) {
   await writeFile(`docs/images/ui-${name}.png`, await shot({ progress: 1, lightPhase: 0.12 }))
 
   // GIF: grow once, then one light pass, looping forever (same timeline as the renderer package)
-  const step = 1000 / FPS, count = Math.max(2, Math.ceil(layoutSprouts(opts).total / step) + 1), cycle = Math.ceil(2300 / step)
   const shots = []
-  for (let i = 0; i < count; i++) shots.push(await shot({ progress: i / (count - 1) }))
-  for (let i = 0; i < cycle; i++) shots.push(await shot({ progress: 1, lightPhase: i / cycle }))
-  const raws = await Promise.all(shots.map((b) => sharp(b).removeAlpha().raw().toBuffer()))
-  await writeFile(`docs/images/ui-${name}.gif`, await sharp(Buffer.concat(raws), { raw: { width: 800, height: 460 * shots.length, channels: 3, pageHeight: 460 } })
-    .gif({ loop: 0, delay: shots.map(() => Math.round(step)), colours: 128, effort: 7 }).toBuffer())
+  for (const f of frames(opts)) shots.push(await shot(f))
+  await writeFile(`docs/images/ui-${name}.gif`, await encodeGif(shots, 800, 460))
   console.log(name, `${width}x${height}`, shots.length, 'frames')
 }
 await browser.close()
