@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.1](https://github.com/mariosakka/sprouts/compare/v0.8.0...v0.8.1) (2026-12-20)
+
+
+### Bug Fixes
+
+* **docs:** give every README the newsprinter structure ([027da79](https://github.com/mariosakka/sprouts/commit/027da79bf0f677d37dc7ecaf0416868774266ce6))
+
 ## [0.8.0](https://github.com/mariosakka/sprouts/compare/v0.7.0...v0.8.0) (2026-12-20)
 
 
