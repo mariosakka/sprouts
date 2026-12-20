@@ -19,7 +19,7 @@ export interface SproutsOptions {
   density?: Density
   /** Ring around the box the art may use, px. Default 56, min 12. */
   reach?: number
-  /** Light pulses travelling along the grown stems. */
+  /** Light pulses travelling along the stems once everything has grown. */
   glow?: boolean
   /** Repaint stems, leaves, petals and the light (hex). Geometry stays the same. */
   colors?: SproutColors

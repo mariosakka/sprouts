@@ -40,6 +40,8 @@ export function renderSproutsFrame(options: SproutsFrameOptions): string {
   const lightPos = options.lightPhase ?? phase * GLOW_PASSES
   const t = progress * layout.total
   const { reach, width, height } = layout
+  // the light waits until every path has grown
+  const lit = Boolean(options.glow) && t >= layout.total
   const W = width + 2 * reach
   const H = height + 2 * reach
   let art = ''
@@ -48,7 +50,7 @@ export function renderSproutsFrame(options: SproutsFrameOptions): string {
   for (const v of layout.vines) {
     const drawn = vineDrawn(v, t)
     art += renderVine(v, drawn, theme)
-    if (options.glow && drawn >= 1) light += pulse(v.path.d, v.path.total, lightPos, k++, theme)
+    if (lit) light += pulse(v.path.d, v.path.total, lightPos, k++, theme)
   }
   for (const l of layout.leaves) art += renderLeaf(l, easeOut(itemProgress(l, t)), UID, theme)
   layout.plants.forEach((p, pi) => {
@@ -56,7 +58,7 @@ export function renderSproutsFrame(options: SproutsFrameOptions): string {
     const grown = growPlant(p.spec)
     const geometry = { ...grown, nodes: grown.nodes.map((n) => ({ ...n, flower: { ...n.flower, palette: repaint(n.flower.palette, theme, pi) } })) }
     art += renderPlant(geometry, lp, { uid: `${UID}-p${pi}`, idle: lp >= 1, swayTime: phase * SWAY_SECONDS, theme })
-    if (options.glow && lp >= 1) for (const n of grown.nodes) light += pulse(n.stem.d, n.stem.total, lightPos, k++, theme)
+    if (lit) for (const n of grown.nodes) light += pulse(n.stem.d, n.stem.total, lightPos, k++, theme)
   })
   const defs = leafDefs(UID, theme)
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="${-reach} ${-reach} ${W} ${H}">${defs}<g>${art}</g><g>${light}</g></svg>`
