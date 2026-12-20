@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/mariosakka/sprouts/compare/v0.5.0...v0.6.0) (2026-12-20)
+
+
+### Features
+
+* add colors to repaint stems, leaves, petals and the light ([bf26798](https://github.com/mariosakka/sprouts/commit/bf2679826812b46fc4453b4fe8a3dc12fe389545))
+
 ## [0.5.0](https://github.com/mariosakka/sprouts/compare/v0.4.0...v0.5.0) (2026-12-20)
 
 
