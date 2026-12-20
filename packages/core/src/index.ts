@@ -1,11 +1,13 @@
 import { layoutSprouts as layout, SPROUT_VARIANTS } from './garden/sproutLayout.js'
 import type { SproutDensity, SproutLayout, SproutVariant } from './garden/types.js'
+import type { SproutColors } from './render/colors.js'
 import { renderSproutsFrame } from './render/sprouts.js'
 
 export type { SproutLayout, Species } from './garden/types.js'
 export type Variant = SproutVariant
 export type Density = SproutDensity
 export { SPROUT_VARIANTS }
+export type { SproutColors }
 
 export interface SproutsOptions {
   seed: string | number
@@ -19,6 +21,8 @@ export interface SproutsOptions {
   reach?: number
   /** Light pulses travelling along the grown stems. */
   glow?: boolean
+  /** Repaint stems, leaves, petals and the light (hex). Geometry stays the same. */
+  colors?: SproutColors
 }
 
 export interface SvgFrameOptions extends SproutsOptions {
@@ -39,5 +43,5 @@ export function layoutSprouts(options: SproutsOptions): SproutLayout {
 
 /** One frame of the overlay as an SVG string, sized (width + 2 reach) x (height + 2 reach) with origin at -reach. */
 export function renderSproutsSvg(options: SvgFrameOptions): string {
-  return renderSproutsFrame({ ...base(options), progress: options.progress, phase: options.phase, lightPhase: options.lightPhase, glow: options.glow })
+  return renderSproutsFrame({ ...base(options), progress: options.progress, phase: options.phase, lightPhase: options.lightPhase, glow: options.glow, colors: options.colors })
 }

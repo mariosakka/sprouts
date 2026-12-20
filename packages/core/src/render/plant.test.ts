@@ -12,13 +12,13 @@ const geo = growPlant({ species: 'bloom', seed: 3, anchor: { x: 50, y: 50, angle
 
 describe('renderVine', () => {
   it('draws nothing at 0 and uses real px dashes, never pathLength', () => {
-    expect(renderVine(vine, 0, 'u')).toBe('')
-    const half = renderVine(vine, 0.5, 'u')
+    expect(renderVine(vine, 0)).toBe('')
+    const half = renderVine(vine, 0.5)
     expect(half).not.toContain('pathLength')
     const len = vine.path.total + 1
     expect(half).toContain(`stroke-dashoffset="${Math.round(len * 0.5 * 1000) / 1000}"`)
-    expect(renderVine(vine, 1, 'u')).toContain('stroke-dashoffset="0"')
-    expect(renderVine(vine, 0.5, 'u')).toBe(half)
+    expect(renderVine(vine, 1)).toContain('stroke-dashoffset="0"')
+    expect(renderVine(vine, 0.5)).toBe(half)
   })
 })
 

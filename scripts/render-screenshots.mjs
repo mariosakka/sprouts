@@ -33,6 +33,14 @@ for (const r of [24, 56, 120]) await still(`reach-${r}.png`, { ...small, seed: '
 for (const [i, p] of [0, 0.35, 0.7, 1].entries()) await still(`progress-${i}.png`, { ...small, seed: 'fern', density: 3, progress: p })
 for (const [i, p] of [0, 0.33, 0.66].entries()) await still(`glow-phase-${i}.png`, { ...small, seed: 'fern', density: 3, glow: true, lightPhase: p })
 
+// colour sets (geometry is the same in each)
+const palettes = {
+  rose: { flowers: ['#e8799a', '#f4b6c8'], leaf: '#4f7a3a', vine: '#3f6a30', glow: '#ffd27a' },
+  sunset: { flowers: ['#f08a3c', '#e5533d', '#f2c14e'], leaf: '#6b7a2e', vine: '#7a5a2a', glow: '#ffb36b' },
+  mono: { flowers: '#e9e6dc', leaf: '#8a8f86', vine: '#b4b8ae', glow: '#ffffff' },
+}
+for (const [n, colors] of Object.entries(palettes)) await still(`colors-${n}.png`, { ...small, seed: 'fern', density: 3, colors })
+
 // GIFs: grow-once files, and glow files that loop forever
 const gif = async (name, o) => writeFile(out(name), await renderAnimation({ format: 'gif', fps: 15, ...o }))
 await gif('grow-hero.gif', { ...hero, width: 480, height: 240 })
@@ -40,3 +48,4 @@ await gif('glow-hero.gif', { ...hero, width: 480, height: 240, glow: true })
 await gif('glow-about.gif', { ...about, glow: true })
 await gif('glow-card.gif', { ...card, glow: true, density: 3 })
 await gif('glow-reach.gif', { seed: 'hero', width: 400, height: 220, variant: 'burst', density: 3, reach: 120, glow: true })
+await gif('colors-rose.gif', { ...card, density: 3, glow: true, colors: palettes.rose })

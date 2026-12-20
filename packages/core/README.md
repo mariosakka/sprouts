@@ -31,6 +31,7 @@ More on real pages (hero, pricing, profile, login, 404, dashboard) in [docs/exam
 | `reach` | `number` | `56` | How far vines extend past the box (min 12) |
 | `progress` | `number` | `1` | Frame position, 0 to 1 (`renderSproutsSvg` only) |
 | `glow` | `boolean` | `false` | Light pulses travel along every fully grown stem |
+| `colors` | `{ vine?, leaf?, flowers?, glow? }` | built-in teal, blue and gold | Repaint the sprouts with `#rgb`/`#rrggbb` colours: `flowers` is one colour or a list (each flower takes the next). Geometry does not change. See [examples](https://github.com/mariosakka/sprouts/blob/main/docs/examples.md#colours) |
 | `phase` | `number` | `0` | Idle sway and light position, 0 to 1 (wraps). One turn is 14 s of sway and 6 light passes (`renderSproutsSvg` only) |
 | `lightPhase` | `number` | `phase` x 6 | Position of one light pass, 0 to 1 (wraps). Set it to loop the lights without the sway (`renderSproutsSvg` only) |
 

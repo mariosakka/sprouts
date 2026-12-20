@@ -38,6 +38,7 @@ More on real pages (hero, pricing, profile, login, 404, dashboard) in [docs/exam
 | `density` | `1 \| 2 \| 3` | `2` | How many flowers: about 3-4, 6-9 or 10-14 |
 | `reach` | `number` | `56` | How far vines extend past the parent |
 | `glow` | `boolean` | `false` | Light pulses keep travelling along the grown stems, and the flowers sway gently. `static` shows one still frame |
+| `colors` | `{ vine?, leaf?, flowers?, glow? }` | built-in teal, blue and gold | Repaint the sprouts with `#rgb`/`#rrggbb` colours: `flowers` is one colour or a list (each flower takes the next). Geometry does not change. See [examples](https://github.com/mariosakka/sprouts/blob/main/docs/examples.md#colours) |
 | `static` | `boolean` | `false` | Skip the grow animation and show the final frame |
 
 ## Examples

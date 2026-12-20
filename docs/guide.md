@@ -21,6 +21,7 @@ The framework packages depend on the core, so you never install both.
 - **Density**: `1`, `2` or `3`, giving about 3-4, 6-9 or 10-14 flowers on curved, leafy vines.
 - **Reach**: how far, in pixels, vines extend past the box (default 56, minimum 12). The SVG is `width + 2 * reach` by `height + 2 * reach`, with its origin at `-reach`.
 - **Progress**: 0 to 1, how much of the growth has played. `layoutSprouts(...).total` is how many milliseconds the full growth takes (a few seconds); the live components animate it over that time and stop at 1.
+- **Colours**: `colors: { vine, leaf, flowers, glow }` repaints the stems, leaves, petals and the light (hex only; invalid values throw a `RangeError`). It never changes the geometry, so a seed keeps its shape in any colour. `flowers` takes one colour or a list; each flower uses the next one.
 - **Glow**: `glow: true` sends short light pulses along every fully grown stem. They are driven by `phase` (0 to 1, wraps; one turn is 14 s, which also sways the flowers) or by `lightPhase` alone, and the live components advance `phase` for you. Rendered GIF/WebP files with `glow` loop forever.
 
 ## Placing the overlay (Vue, React, Angular)

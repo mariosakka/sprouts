@@ -100,6 +100,30 @@ Every picture below is a real output of the core, drawn with `width: 240, height
 | --- | --- | --- |
 | ![glow phase 0](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/glow-phase-0.png) | ![glow phase 1](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/glow-phase-1.png) | ![glow phase 2](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/glow-phase-2.png) |
 
+## Colours
+
+`colors` repaints the sprouts and never changes their shape: the same seed with three colour sets. Each value is `#rgb` or `#rrggbb`.
+
+| rose | sunset | mono |
+| --- | --- | --- |
+| ![rose](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/colors-rose.png) | ![sunset](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/colors-sunset.png) | ![mono](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/colors-mono.png) |
+
+- **rose**: `{ flowers: ['#e8799a', '#f4b6c8'], leaf: '#4f7a3a', vine: '#3f6a30', glow: '#ffd27a' }`
+- **sunset**: `{ flowers: ['#f08a3c', '#e5533d', '#f2c14e'], leaf: '#6b7a2e', vine: '#7a5a2a', glow: '#ffb36b' }`
+- **mono**: `{ flowers: '#e9e6dc', leaf: '#8a8f86', vine: '#b4b8ae', glow: '#ffffff' }`
+
+```vue
+<Sprouts seed="fern" :colors="{ flowers: ['#e8799a', '#f4b6c8'], leaf: '#4f7a3a' }" />
+```
+
+```ts
+renderSproutsSvg({ seed: 'fern', width: 240, height: 150, colors: { flowers: '#e8799a' } })
+```
+
+In `sprouts.config.json` use the same object under `"colors"`. Moving glow:
+
+![rose glow](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/colors-rose.gif)
+
 ## Light travelling along the vines (any framework)
 
 `glow` sends short bright pulses along every stem once it has grown, and the flowers sway gently. They loop until the component unmounts, and `static` freezes them mid-vine for reduced motion.
