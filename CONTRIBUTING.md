@@ -9,6 +9,8 @@ npm install   # also installs the git hooks
 npm run check # typecheck, lint, tests, build
 ```
 
+Use Node 22.18+ or 24: the scripts in `scripts/` are TypeScript, run directly with Node's type stripping (`node scripts/<name>.ts`).
+
 The pre-push hook runs typecheck, lint, tests and `gitleaks`, so install [gitleaks](https://github.com/gitleaks/gitleaks).
 
 ## Rules
@@ -16,7 +18,7 @@ The pre-push hook runs typecheck, lint, tests and `gitleaks`, so install [gitlea
 - Strict TypeScript. Geometry must stay deterministic: the same seed gives the same output.
 - Keep tests with behavior changes.
 - Public APIs live only in package entry points. Do not leak renderer internals.
-- A change to package source or a manifest must also touch `README.md` or `docs/` (CI enforces this).
+- A change to package source or a manifest must also touch `README.md` or `docs/` (CI enforces this). Packages ship compiled `.d.ts` files in `dist`; `npm run build` builds core first.
 - Never commit credentials, agent workspaces or generated media. The exception is the README/docs screenshots and GIFs in `docs/images/`; regenerate them with `npm run build && node scripts/render-screenshots.ts`.
 
 ## Commits and releases

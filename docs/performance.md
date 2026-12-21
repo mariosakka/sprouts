@@ -1,6 +1,6 @@
 # Performance ledger
 
-Measured on the core at 0.5 (Node, `density: 3`, `glow`, one frame of `renderSproutsSvg`, average of 20):
+Measured on the core at 0.5 (the lights changed in 0.8, but the per-frame cost is the same order) (Node, `density: 3`, `glow`, one frame of `renderSproutsSvg`, average of 20):
 
 | Box | Frame time | SVG size | Full growth |
 | --- | --- | --- | --- |
