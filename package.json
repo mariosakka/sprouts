@@ -6,6 +6,9 @@
   "workspaces": [
     "packages/*"
   ],
+  "engines": {
+    "node": ">=22.18.0"
+  },
   "scripts": {
     "build": "npm run build -w @mariosakka/sprouts && npm run build --workspaces",
     "test": "vitest run",
