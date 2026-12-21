@@ -9,7 +9,7 @@ npm install   # also installs the git hooks
 npm run check # typecheck, lint, tests, build
 ```
 
-Use Node 22.18+ or 24: the scripts in `scripts/` are TypeScript, run directly with Node's type stripping (`node scripts/<name>.ts`).
+Node 22.18+ or 24 is required (`engines` plus `engine-strict` in `.npmrc` make `npm install` fail on older versions): the scripts in `scripts/` are TypeScript, run directly with Node's type stripping (`node scripts/<name>.ts`).
 
 The pre-push hook runs typecheck, lint, tests and `gitleaks`, so install [gitleaks](https://github.com/gitleaks/gitleaks).
 
