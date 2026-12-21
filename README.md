@@ -96,7 +96,7 @@ npx sprouts render --config sprouts.config.json
 ```sh
 npm install
 npm run check          # type checks, lint, tests and builds for every package
-node scripts/render-screenshots.mjs && node scripts/render-ui.mjs   # regenerate docs/images (needs Chrome, after npm run build)
+node scripts/render-screenshots.ts && node scripts/render-ui.ts   # regenerate docs/images (needs Chrome, after npm run build)
 ```
 
 `npm install` also installs the local git hook (`npm run prepare` re-runs it).

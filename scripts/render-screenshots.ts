@@ -1,20 +1,23 @@
-// Renders README/docs media into docs/images (run: npm run build && node scripts/render-screenshots.mjs).
+// Renders README/docs media into docs/images (run: npm run build && node scripts/render-screenshots.ts).
 // Every picture is the sprouts around a real component (card, profile, hero) drawn in Chrome, so it shows how they sit on a page.
 import { writeFile } from 'node:fs/promises'
-import { boxed, components, session } from './lib/browser.mjs'
+import { type Density, type SproutsOptions, type SvgFrameOptions, type Variant } from '@mariosakka/sprouts'
+import { boxed, components, session } from './lib/browser.ts'
 
 const s = await session()
-const out = (name) => `docs/images/${name}`
-const size = { small: [240, 150], card: [320, 200], about: [320, 200], hero: [600, 300] }
-const reachOf = (o) => Math.max(12, o.reach ?? 56)
-const scene = (kind, options, dark = false, [w, h] = size[kind]) => s.scene({ html: boxed(components[kind], w, h, reachOf(options)), width: w, height: h, options, dark })
-const still = async (name, kind, options, extra = {}) => writeFile(out(name), await (await scene(kind, options, kind === 'hero')).still(extra))
-const gif = async (name, kind, options, wh) => writeFile(out(name), await (await scene(kind, options, kind === 'hero', wh)).gif())
+const out = (name: string) => `docs/images/${name}`
+type Kind = keyof typeof components
+type Opts = Omit<SproutsOptions, 'width' | 'height'>
+const size: Record<Kind, [number, number]> = { small: [240, 150], card: [320, 200], about: [320, 200], hero: [600, 300] }
+const reachOf = (o: Opts) => Math.max(12, o.reach ?? 56)
+const scene = (kind: Kind, options: Opts, dark = false, [w, h] = size[kind]) => s.scene({ html: boxed(components[kind], w, h, reachOf(options)), width: w, height: h, options, dark })
+const still = async (name: string, kind: Kind, options: Opts, extra: Partial<SvgFrameOptions> = {}) => writeFile(out(name), await (await scene(kind, options, kind === 'hero')).still(extra))
+const gif = async (name: string, kind: Kind, options: Opts, wh?: [number, number]) => writeFile(out(name), await (await scene(kind, options, kind === 'hero', wh)).gif())
 
-const hero = { seed: 'hero', variant: 'burst', density: 3 }
-const about = { seed: 'about', variant: 'corners', density: 2 }
-const card = { seed: 'card', variant: 'corners', density: 2 }
-const examples = {
+const hero: Opts = { seed: 'hero', variant: 'burst', density: 3 }
+const about: Opts = { seed: 'about', variant: 'corners', density: 2 }
+const card: Opts = { seed: 'card', variant: 'corners', density: 2 }
+const examples: Record<string, [string, Kind, Opts][]> = {
   core: [['hero', 'hero', hero], ['card', 'card', { seed: 'card-1', density: 3 }]],
   react: [['about', 'about', about], ['hero', 'hero', { ...hero, reach: 120 }]],
   vue: [['about', 'about', about], ['hero', 'hero', { ...hero, reach: 120 }]],
@@ -24,9 +27,9 @@ const examples = {
 for (const [pkg, items] of Object.entries(examples)) for (const [name, kind, o] of items) await still(`${pkg}-${name}.png`, kind, o)
 
 // galleries used by docs/examples.md
-for (const v of ['corners', 'edge', 'wrap', 'hang', 'climb', 'burst']) await still(`variant-${v}.png`, 'small', { seed: 'fern', variant: v, density: 3 })
+for (const v of ['corners', 'edge', 'wrap', 'hang', 'climb', 'burst'] as Variant[]) await still(`variant-${v}.png`, 'small', { seed: 'fern', variant: v, density: 3 })
 for (const sd of ['moss', 'fern', 'ivy']) await still(`seed-${sd}.png`, 'small', { seed: sd })
-for (const d of [1, 2, 3]) await still(`density-${d}.png`, 'small', { seed: 'fern', density: d })
+for (const d of [1, 2, 3] as Density[]) await still(`density-${d}.png`, 'small', { seed: 'fern', density: d })
 for (const r of [24, 56, 120]) await still(`reach-${r}.png`, 'small', { seed: 'fern', reach: r })
 for (const [i, p] of [0, 0.35, 0.7, 1].entries()) await still(`progress-${i}.png`, 'small', { seed: 'fern', density: 3 }, { progress: p })
 for (const [i, p] of [0, 0.33, 0.66].entries()) await still(`glow-phase-${i}.png`, 'small', { seed: 'fern', density: 3, glow: true }, { lightPhase: p })

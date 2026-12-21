@@ -17,7 +17,7 @@ The pre-push hook runs typecheck, lint, tests and `gitleaks`, so install [gitlea
 - Keep tests with behavior changes.
 - Public APIs live only in package entry points. Do not leak renderer internals.
 - A change to package source or a manifest must also touch `README.md` or `docs/` (CI enforces this).
-- Never commit credentials, agent workspaces or generated media. The exception is the README/docs screenshots and GIFs in `docs/images/`; regenerate them with `npm run build && node scripts/render-screenshots.mjs`.
+- Never commit credentials, agent workspaces or generated media. The exception is the README/docs screenshots and GIFs in `docs/images/`; regenerate them with `npm run build && node scripts/render-screenshots.ts`.
 
 ## Commits and releases
 

@@ -12,10 +12,10 @@
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "check": "npm run typecheck && npm run lint && npm test && npm run build",
-    "prepare": "node scripts/install-hooks.mjs",
-    "release:version": "node scripts/set-release-version.mjs",
-    "verify:release": "node scripts/verify-release.mjs",
-    "publish:workspace": "node scripts/publish-workspace.mjs"
+    "prepare": "node scripts/install-hooks.ts",
+    "release:version": "node scripts/set-release-version.ts",
+    "verify:release": "node scripts/verify-release.ts",
+    "publish:workspace": "node scripts/publish-workspace.ts"
   },
   "devDependencies": {
     "@angular/core": "^22.2.6",

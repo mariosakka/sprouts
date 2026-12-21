@@ -11,7 +11,7 @@ test('workspace and all publishable packages share one release version', () => {
 })
 
 test('publishing is retry-safe and Release Please uses unprefixed v tags', () => {
-  const publishScript = readFileSync(resolve(import.meta.dirname, '..', 'scripts/publish-workspace.mjs'), 'utf8')
+  const publishScript = readFileSync(resolve(import.meta.dirname, '..', 'scripts/publish-workspace.ts'), 'utf8')
   const config = readFileSync(resolve(import.meta.dirname, '..', 'release-please-config.json'), 'utf8')
   expect(publishScript).toContain('already exists; skipping')
   expect(config).toContain('"include-component-in-tag": false')
