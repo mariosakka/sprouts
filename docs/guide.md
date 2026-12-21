@@ -50,3 +50,7 @@ See [known issues](known-issues.md).
 ## Types
 
 Every package ships compiled declarations (`dist/index.d.ts`) and no TypeScript source, so your build type-checks against the declarations only. They are emitted by `tsc` after `vite build`; build `@mariosakka/sprouts` first, because the other packages resolve its declarations.
+
+## npm search keywords
+
+Every package lists the same core keywords (`sprouts`, `svg`, `animation`, `generative-art`, `typescript`, and so on) plus its own (`react`, `vue`, `gif`). npm search matches on them, so keep the shared set identical when adding a package.
