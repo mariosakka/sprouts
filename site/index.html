@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sprouts: vines and flowers that grow around any box</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ctext y=%2724%27 font-size=%2724%27%3E%F0%9F%8C%B1%3C/text%3E%3C/svg%3E">
+<meta name="description" content="Deterministic, seeded vines, leaves and flowers that grow around any element, with light travelling along the stems. Vue, React, Angular, plain SVG and GIF/WebP.">
+<meta property="og:title" content="Sprouts">
+<meta property="og:description" content="Vines and flowers that grow around any box on your page.">
+<meta property="og:image" content="images/glow-hero.gif">
+<style>
+:root{--bg:#f6f4ef;--ink:#1d2a22;--muted:#5d6b62;--line:#ddd8cd;--green:#2f6b45;--card:#fff;--dark:#0e1a13}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",system-ui,-apple-system,sans-serif}
+a{color:var(--green)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+nav{display:flex;align-items:center;gap:22px;padding:18px 0;font-size:15px}
+nav b{font-size:20px;margin-right:auto;letter-spacing:-.01em}
+nav a{color:var(--ink);text-decoration:none}nav a:hover{color:var(--green)}
+nav .gh{border:1.5px solid var(--ink);border-radius:999px;padding:5px 14px;font-weight:600}
+h1{font-size:clamp(34px,5.4vw,58px);line-height:1.07;letter-spacing:-.025em;margin:34px 0 14px}
+h2{font-size:clamp(24px,3vw,32px);letter-spacing:-.015em;margin-bottom:6px}
+.lead{font-size:19px;color:var(--muted);max-width:640px}
+section{padding:64px 0 0}
+section>.wrap>p.sub{color:var(--muted);margin-bottom:26px;max-width:640px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin:26px 0 0}
+.btn{display:inline-block;font:600 15px "Segoe UI",system-ui,sans-serif;border-radius:10px;padding:11px 20px;background:var(--green);color:#fff;text-decoration:none;border:0;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+code,pre{font:13.5px/1.55 ui-monospace,Consolas,monospace}
+pre{white-space:pre-wrap;word-break:break-word;background:#13211a;color:#dfeadf;border-radius:12px;padding:16px 18px;overflow:auto}
+/* playground */
+.play{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;margin-top:34px;align-items:start}
+.stage{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;min-height:480px;display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 10px 30px #1d2a2210}
+#fit{position:relative;transform-origin:center}
+#box{position:relative;width:320px;height:200px}
+.sample{height:100%;border-radius:14px;background:#fff;box-shadow:0 1px 0 var(--line),0 8px 24px #1d2a2212;overflow:hidden}
+.sample i{display:block;height:80px;background:linear-gradient(135deg,#b7d3c0,#8fb6c9)}
+.sample div{padding:14px 16px}.sample b{font-size:17px}.sample small{display:block;color:var(--muted);margin:2px 0 10px}
+.sample span{display:inline-block;font:600 13px "Segoe UI",sans-serif;background:var(--green);color:#fff;border-radius:8px;padding:7px 14px}
+#slot{position:absolute;pointer-events:none;overflow:visible}#slot svg{display:block}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.panel label{display:block;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:14px 0 6px}
+.panel label:first-child{margin-top:0}
+.row{display:flex;gap:8px;align-items:center}
+input[type=text],select{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--green)}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{flex:1;font:inherit;padding:7px 0;border:0;background:#fff;cursor:pointer;color:var(--ink)}
+.seg button+button{border-left:1px solid var(--line)}.seg button.on{background:var(--green);color:#fff}
+.chk{display:flex;gap:18px;margin-top:14px}.chk label{margin:0;text-transform:none;letter-spacing:0;font-size:15px;font-weight:400;color:var(--ink);display:flex;gap:6px;align-items:center}
+.sw{display:flex;gap:8px}.sw button{width:30px;height:30px;border-radius:50%;border:2px solid transparent;cursor:pointer;outline:1px solid var(--line)}.sw button.on{border-color:var(--ink)}
+.mini{font:600 13px "Segoe UI",sans-serif;border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 11px;cursor:pointer;color:var(--ink);white-space:nowrap}
+#code{margin-top:14px}
+/* galleries */
+.grid{display:grid;gap:18px}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g6{grid-template-columns:repeat(6,minmax(0,1fr))}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+figure{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+figure img{display:block;width:100%;height:auto}
+figcaption{padding:9px 13px;font-size:14px;color:var(--muted)}figcaption b{color:var(--ink)}figcaption code{background:#ece8dd;border-radius:5px;padding:1px 6px}
+.dark{background:var(--dark);color:#e9efe9;margin-top:64px;padding:64px 0}
+.dark h2{color:#fff}.dark .sub{color:#a9bcaf}
+table{border-collapse:collapse;width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);font-size:15px}th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}tr:last-child td{border:0}
+td code{background:#ece8dd;color:var(--ink);border-radius:5px;padding:2px 7px}
+footer{padding:48px 0 60px;color:var(--muted);font-size:14px}
+@media(max-width:860px){.play{grid-template-columns:1fr}.g6{grid-template-columns:repeat(3,minmax(0,1fr))}.g3{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.g3,.g2{grid-template-columns:1fr}nav a:not(.gh){display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav><b>Sprouts</b><a href="#play">Playground</a><a href="#pages">Examples</a><a href="#layouts">Layouts</a><a href="#install">Install</a><a class="gh" href="https://github.com/mariosakka/sprouts">GitHub</a></nav>
+  <h1>Vines and flowers that grow around any box.</h1>
+  <p class="lead">Curved vines, leaves and flowers grow around a card, a hero or a whole page, with light travelling along the stems. Deterministic per seed: the same string always draws the same garden.</p>
+  <div class="cta"><a class="btn" href="#install">Get started</a><a class="btn ghost" href="#play">Try it live</a></div>
+</div>
+
+<section id="play"><div class="wrap">
+  <h2>Playground</h2>
+  <p class="sub">This is the real library running in your browser. Change anything and the sprouts regrow.</p>
+  <div class="play">
+    <div class="stage" id="stage"><div id="fit"><div id="box"><div id="slot"></div><div class="sample"><i></i><div><b>Spring planting guide</b><small>6 min read · Gardening</small><span>Read article</span></div></div></div></div></div>
+    <div class="panel">
+      <label for="seed">Seed</label>
+      <div class="row"><input id="seed" type="text" value="about" spellcheck="false"><button class="mini" id="shuffle" title="Random seed">Shuffle</button></div>
+      <label for="variant">Layout</label>
+      <select id="variant"><option>auto</option><option>corners</option><option>edge</option><option>wrap</option><option>hang</option><option>climb</option><option>burst</option></select>
+      <label>Density</label>
+      <div class="seg" id="density"><button data-v="1">1</button><button data-v="2" class="on">2</button><button data-v="3">3</button></div>
+      <label for="reach">Reach <span id="reachv">56</span> px</label>
+      <input id="reach" type="range" min="24" max="120" value="56">
+      <label>Colours</label>
+      <div class="sw" id="colors"></div>
+      <div class="chk"><label><input id="glow" type="checkbox" checked> Light</label><label><input id="aura" type="checkbox" checked> Aura</label></div>
+      <div class="row" style="margin-top:16px"><button class="mini" id="replay">Replay growth</button><button class="mini" id="copy">Copy code</button></div>
+      <pre id="code"></pre>
+    </div>
+  </div>
+</div></section>
+
+<section id="pages"><div class="wrap">
+  <h2>On real pages</h2>
+  <p class="sub">Sprouts around actual components: a hero, a pricing card, a profile, a sign-in form, a 404 and an empty state. Each is one layout and a seed.</p>
+  <div class="grid g3">
+    <figure><img src="images/ui-hero.gif" alt="Landing hero" loading="lazy"><figcaption><b>Landing hero</b> <code>burst</code></figcaption></figure>
+    <figure><img src="images/ui-pricing.gif" alt="Pricing" loading="lazy"><figcaption><b>Pricing</b> <code>corners</code></figcaption></figure>
+    <figure><img src="images/ui-profile.gif" alt="Profile" loading="lazy"><figcaption><b>Profile</b> <code>wrap</code></figcaption></figure>
+    <figure><img src="images/ui-login.gif" alt="Sign-in" loading="lazy"><figcaption><b>Sign-in</b> <code>edge</code></figcaption></figure>
+    <figure><img src="images/ui-notfound.gif" alt="404" loading="lazy"><figcaption><b>404</b> <code>hang</code></figcaption></figure>
+    <figure><img src="images/ui-dashboard.gif" alt="Empty state" loading="lazy"><figcaption><b>Empty state</b> <code>climb</code></figcaption></figure>
+  </div>
+</div></section>
+
+<section id="layouts"><div class="wrap">
+  <h2>Six layouts</h2>
+  <p class="sub">The same seed in every layout. Or pass <code>auto</code> and the seed picks one.</p>
+  <div class="grid g6">
+    <figure><img src="images/variant-corners.png" alt="corners" loading="lazy"><figcaption><code>corners</code></figcaption></figure>
+    <figure><img src="images/variant-edge.png" alt="edge" loading="lazy"><figcaption><code>edge</code></figcaption></figure>
+    <figure><img src="images/variant-wrap.png" alt="wrap" loading="lazy"><figcaption><code>wrap</code></figcaption></figure>
+    <figure><img src="images/variant-hang.png" alt="hang" loading="lazy"><figcaption><code>hang</code></figcaption></figure>
+    <figure><img src="images/variant-climb.png" alt="climb" loading="lazy"><figcaption><code>climb</code></figcaption></figure>
+    <figure><img src="images/variant-burst.png" alt="burst" loading="lazy"><figcaption><code>burst</code></figcaption></figure>
+  </div>
+</div></section>
+
+<div class="dark"><div class="wrap">
+  <h2>Your colours, same garden</h2>
+  <p class="sub">Repaint vines, leaves, flowers and the light with <code>colors</code>. The geometry never changes, so a seed keeps its shape.</p>
+  <div class="grid g3">
+    <figure><img src="images/colors-rose.png" alt="rose" loading="lazy"><figcaption><b>Rose</b></figcaption></figure>
+    <figure><img src="images/colors-sunset.png" alt="sunset" loading="lazy"><figcaption><b>Sunset</b></figcaption></figure>
+    <figure><img src="images/colors-mono.png" alt="mono" loading="lazy"><figcaption><b>Mono</b></figcaption></figure>
+  </div>
+</div></div>
+
+<section id="install"><div class="wrap">
+  <h2>Install</h2>
+  <p class="sub">The framework packages already include the core, so install just one of them.</p>
+  <table>
+    <tr><th>Package</th><th>Use it for</th><th>Install</th></tr>
+    <tr><td><a href="https://www.npmjs.com/package/@mariosakka/sprouts-react">sprouts-react</a></td><td>A live overlay in React 18 and 19</td><td><code>npm i @mariosakka/sprouts-react</code></td></tr>
+    <tr><td><a href="https://www.npmjs.com/package/@mariosakka/sprouts-vue">sprouts-vue</a></td><td>A live overlay in Vue 3.5+</td><td><code>npm i @mariosakka/sprouts-vue</code></td></tr>
+    <tr><td><a href="https://www.npmjs.com/package/@mariosakka/sprouts-angular">sprouts-angular</a></td><td>A standalone component for Angular 20+</td><td><code>npm i @mariosakka/sprouts-angular</code></td></tr>
+    <tr><td><a href="https://www.npmjs.com/package/@mariosakka/sprouts">sprouts</a></td><td>The SVG string and the geometry, framework-free</td><td><code>npm i @mariosakka/sprouts</code></td></tr>
+    <tr><td><a href="https://www.npmjs.com/package/@mariosakka/sprouts-renderer">sprouts-renderer</a></td><td>GIF/WebP files from Node and the <code>sprouts render</code> CLI</td><td><code>npm i -D @mariosakka/sprouts-renderer</code></td></tr>
+  </table>
+  <pre style="margin-top:22px">import { Sprouts } from '@mariosakka/sprouts-react'
+
+export const Card = () => (
+  &lt;div className="card" style={{ position: 'relative' }}&gt;
+    &lt;Sprouts seed="about" variant="corners" glow /&gt;
+    Content
+  &lt;/div&gt;
+)</pre>
+  <div class="cta"><a class="btn" href="https://github.com/mariosakka/sprouts#readme">Read the docs</a><a class="btn ghost" href="https://github.com/mariosakka/sprouts/blob/main/docs/examples.md">All examples</a></div>
+</div></section>
+
+<footer><div class="wrap">MIT licensed · <a href="https://github.com/mariosakka/sprouts">GitHub</a> · <a href="https://www.npmjs.com/package/@mariosakka/sprouts">npm</a></div></footer>
+
+<script type="module">
+import { layoutSprouts, renderSproutsSvg } from './sprouts.js'
+
+const $ = (id) => document.getElementById(id)
+const palettes = {
+  default: { label: 'Default', dot: 'linear-gradient(135deg,#3d62b0,#d6b85f)' },
+  rose: { label: 'Rose', dot: 'linear-gradient(135deg,#e8799a,#4f7a3a)', colors: { flowers: ['#e8799a', '#f4b6c8'], leaf: '#4f7a3a', vine: '#3f6a30', glow: '#ffd27a' } },
+  sunset: { label: 'Sunset', dot: 'linear-gradient(135deg,#f08a3c,#e5533d)', colors: { flowers: ['#f08a3c', '#e5533d', '#f2c14e'], leaf: '#6b7a2e', vine: '#7a5a2a', glow: '#ffb36b' } },
+  mono: { label: 'Mono', dot: 'linear-gradient(135deg,#e9e6dc,#8a8f86)', colors: { flowers: '#e9e6dc', leaf: '#8a8f86', vine: '#b4b8ae', glow: '#ffffff' } },
+}
+const state = { seed: 'about', variant: 'auto', density: 2, reach: 56, glow: true, aura: true, palette: 'default' }
+const W = 320, H = 200, FRAME_MS = 33
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+let raf = 0, visible = true
+
+const opts = () => ({ seed: state.seed, width: W, height: H, variant: state.variant, density: state.density, reach: state.reach, glow: state.glow, aura: state.aura, colors: palettes[state.palette].colors })
+
+function place() {
+  const r = state.reach, fit = $('fit'), stage = $('stage')
+  $('slot').style.cssText = `left:${-r}px;top:${-r}px`
+  fit.style.width = `${W + 2 * r}px`; fit.style.height = `${H + 2 * r}px`
+  $('box').style.cssText = `position:absolute;left:${r}px;top:${r}px`
+  const k = Math.min(1, (stage.clientWidth - 16) / (W + 2 * r))
+  fit.style.transform = `scale(${k})`
+  stage.style.minHeight = `${Math.max(380, (H + 2 * r) * k + 40)}px`
+}
+
+function run() {
+  cancelAnimationFrame(raf)
+  const o = opts(), total = layoutSprouts(o).total
+  const draw = (progress, phase) => { $('slot').innerHTML = renderSproutsSvg({ ...o, progress, phase }) }
+  if (reduced) return draw(1, 0)
+  const t0 = performance.now(); let last = 0
+  const tick = (now) => {
+    raf = requestAnimationFrame(tick)
+    if (!visible || now - last < FRAME_MS) return
+    last = now
+    const t = now - t0, progress = Math.min(1, t / total)
+    draw(progress, o.glow ? t / 14000 : 0)
+    if (progress >= 1 && !o.glow) cancelAnimationFrame(raf)
+  }
+  raf = requestAnimationFrame(tick)
+}
+
+const lit = (v) => (Array.isArray(v) ? `[${v.map(lit).join(', ')}]` : `'${v}'`)
+
+function code() {
+  const c = palettes[state.palette].colors
+  const a = [`seed="${state.seed}"`, state.variant !== 'auto' && `variant="${state.variant}"`, state.density !== 2 && `density={${state.density}}`, state.reach !== 56 && `reach={${state.reach}}`, state.glow && 'glow', state.glow && !state.aura && 'aura={false}', c && `colors={{ ${Object.entries(c).map(([k, v]) => `${k}: ${lit(v)}`).join(', ')} }}`]
+  $('code').textContent = `<Sprouts ${a.filter(Boolean).join(' ')} />`
+}
+
+function update(restart = true) { place(); code(); if (restart) run() }
+
+$('seed').oninput = (e) => { state.seed = e.target.value || '1'; update() }
+$('shuffle').onclick = () => { state.seed = Math.random().toString(36).slice(2, 7); $('seed').value = state.seed; update() }
+$('variant').onchange = (e) => { state.variant = e.target.value; update() }
+$('reach').oninput = (e) => { state.reach = +e.target.value; $('reachv').textContent = state.reach; update() }
+$('glow').onchange = (e) => { state.glow = e.target.checked; $('aura').disabled = !state.glow; update() }
+$('aura').onchange = (e) => { state.aura = e.target.checked; update() }
+$('replay').onclick = run
+$('copy').onclick = async (e) => { await navigator.clipboard.writeText($('code').textContent); e.target.textContent = 'Copied'; setTimeout(() => (e.target.textContent = 'Copy code'), 1200) }
+for (const b of $('density').children) b.onclick = () => { state.density = +b.dataset.v; for (const c of $('density').children) c.classList.toggle('on', c === b); update() }
+for (const [k, p] of Object.entries(palettes)) {
+  const b = document.createElement('button'); b.title = p.label; b.style.background = p.dot; if (k === state.palette) b.className = 'on'
+  b.onclick = () => { state.palette = k; for (const c of $('colors').children) c.classList.toggle('on', c === b); update() }
+  $('colors').append(b)
+}
+new IntersectionObserver(([e]) => { visible = e.isIntersecting }).observe($('stage'))
+addEventListener('resize', place)
+update()
+</script>
+</body>
+</html>
