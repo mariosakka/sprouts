@@ -9,3 +9,5 @@ coverage/
 .windsurf/
 docs/superpowers/
 .superpowers/
+site/sprouts.js
+site/images
