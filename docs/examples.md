@@ -42,7 +42,7 @@ Sprouts climb the side of an empty panel. Options: `climb`, density 2.
 
 ![Empty state growing and glowing](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/ui-dashboard.gif)
 
-Regenerate them with `npm run build && node scripts/render-ui.mjs` (needs Chrome).
+Regenerate them with `npm run build && node scripts/render-ui.ts` (needs Chrome).
 
 ## Every option, side by side
 

@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 
-const workspaces = {
+const workspaces: Record<string, string> = {
   '@mariosakka/sprouts': 'packages/core/package.json',
   '@mariosakka/sprouts-vue': 'packages/vue/package.json',
   '@mariosakka/sprouts-react': 'packages/react/package.json',

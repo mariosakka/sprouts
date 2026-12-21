@@ -1,10 +1,10 @@
 // Renders the "real UI" examples (docs/images/ui-*.png and .gif): sprouts around actual page components,
 // drawn in Chrome so the pictures show how they sit on a page. Run after `npm run build`:
-//   node scripts/render-ui.mjs [name ...]
+//   node scripts/render-ui.ts [name ...]
 import { writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright-core'
-import { encodeGif, frames } from './lib/browser.mjs'
-import { renderSproutsSvg } from '../packages/core/dist/index.js'
+import { encodeGif, frames } from './lib/browser.ts'
+import { renderSproutsSvg, type SproutsOptions, type SvgFrameOptions } from '@mariosakka/sprouts'
 
 const base = `*{box-sizing:border-box;margin:0}body{width:800px;height:460px;overflow:hidden;position:relative;font:15px/1.5 "Segoe UI",system-ui,sans-serif;color:#1d2a22}
 button,.btn{font:600 14px "Segoe UI",system-ui,sans-serif;border:0;border-radius:10px;padding:10px 18px;background:#2f6b45;color:#fff}
@@ -14,7 +14,8 @@ nav{display:flex;align-items:center;gap:22px;padding:18px 32px;font-size:14px}na
 .light{background:#f6f4ef}.dark{background:#0e1a13;color:#e9efe9}`
 
 // the box is the real element the sprouts are drawn around; its size is measured in the page
-const mockups = {
+type Opts = Omit<SproutsOptions, 'width' | 'height'>
+const mockups: Record<string, { options: Opts; html: string }> = {
   hero: {
     options: { seed: 'hero', variant: 'burst', density: 3, reach: 90, glow: true },
     html: `<body class="dark"><nav><b>Fernly</b><span>Product</span><span>Pricing</span><span>Docs</span><button>Sign in</button></nav>
@@ -67,11 +68,11 @@ const page = await browser.newPage({ viewport: { width: 800, height: 460 } })
 for (const [name, m] of Object.entries(mockups)) {
   if (only.length && !only.includes(name)) continue
   await page.setContent(`<!doctype html><style>${base}</style>${m.html}`)
-  const { width, height } = await page.evaluate(() => { const r = document.getElementById('box').getBoundingClientRect(); return { width: Math.round(r.width), height: Math.round(r.height) } })
-  const opts = { ...m.options, width, height }, r = Math.max(12, opts.reach)
+  const { width, height } = await page.evaluate(() => { const r = document.getElementById('box')!.getBoundingClientRect(); return { width: Math.round(r.width), height: Math.round(r.height) } })
+  const opts = { ...m.options, width, height }, r = Math.max(12, opts.reach ?? 56)
   // a slot behind the box's content: the svg is (width + 2r) x (height + 2r), starting r px before the box
-  await page.evaluate((r) => { const box = document.getElementById('box'); const s = document.createElement('div'); s.className = 'sprouts'; s.id = 'slot'; s.style.cssText = `left:${-r}px;top:${-r}px`; box.appendChild(s) }, r)
-  const shot = async (o) => { await page.evaluate((svg) => { document.getElementById('slot').innerHTML = svg }, renderSproutsSvg({ ...opts, ...o })); return page.screenshot() }
+  await page.evaluate((r) => { const box = document.getElementById('box')!; const s = document.createElement('div'); s.className = 'sprouts'; s.id = 'slot'; s.style.cssText = `left:${-r}px;top:${-r}px`; box.appendChild(s) }, r)
+  const shot = async (o: Partial<SvgFrameOptions>) => { await page.evaluate((svg) => { document.getElementById('slot')!.innerHTML = svg }, renderSproutsSvg({ ...opts, ...o })); return page.screenshot() }
 
   await writeFile(`docs/images/ui-${name}.png`, await shot({ progress: 1, lightPhase: 0.12 }))
 
