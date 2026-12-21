@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.3](https://github.com/mariosakka/sprouts/compare/v0.8.2...v0.8.3) (2026-12-21)
+
+
+### Bug Fixes
+
+* add top-level types so npm shows the TypeScript label; port the remaining JS to TypeScript ([00fcea3](https://github.com/mariosakka/sprouts/commit/00fcea3f41f4d95561df01bd2d49aec4e3d845ac))
+
 ## [0.8.2](https://github.com/mariosakka/sprouts/compare/v0.8.1...v0.8.2) (2026-12-20)
 
 
