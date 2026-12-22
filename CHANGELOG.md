@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.0](https://github.com/mariosakka/sprouts/compare/v0.10.1...v0.11.0) (2026-12-22)
+
+
+### Features
+
+* art styles with style.draw and the ink, sketch and flat presets ([10cc7f8](https://github.com/mariosakka/sprouts/commit/10cc7f8d651ab97832f51f2f773e8ee3ae60bb7c))
+
 ## [0.10.1](https://github.com/mariosakka/sprouts/compare/v0.10.0...v0.10.1) (2026-12-22)
 
 
