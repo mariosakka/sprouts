@@ -88,3 +88,35 @@ describe('style in the layout', () => {
     }
   })
 })
+
+describe('style option', () => {
+  const o = { seed: 'about', width: 320, height: 200, variant: 'burst' as const, density: 3 as const }
+  const count = (svg: string, what: string): number => svg.split(what).length - 1
+  test('botanical and {} are the default; the same style is repeatable', () => {
+    const d = renderSproutsSvg(o)
+    expect(renderSproutsSvg({ ...o, style: 'botanical' })).toBe(d)
+    expect(renderSproutsSvg({ ...o, style: {} })).toBe(d)
+    expect(renderSproutsSvg({ ...o, style: 'meadow' })).toBe(renderSproutsSvg({ ...o, style: { preset: 'meadow' } }))
+    expect(renderSproutsSvg({ ...o, style: 'meadow' })).not.toBe(d)
+  })
+  test('flowers: none draws vines and leaves only, and layoutSprouts agrees', () => {
+    const d = renderSproutsSvg(o)
+    const none = renderSproutsSvg({ ...o, style: { flowers: 'none' } })
+    expect(count(none, '<path')).toBeGreaterThan(0)
+    expect(count(none, '<path')).toBeLessThan(count(d, '<path'))
+    expect(layoutSprouts({ ...o, ...resolveStyle({ flowers: 'none' }) }).vines).toEqual(layoutSprouts(o).vines)
+  })
+  test('with no flowers the light still travels along the vines', () => {
+    const svg = renderSproutsSvg({ ...o, style: { flowers: 'none' }, glow: true, lightPhase: 0.3 })
+    expect(count(svg, '#fff3b8')).toBeGreaterThan(0)
+  })
+  test('petal shape changes the flowers and not the vines', () => {
+    const d = renderSproutsSvg(o)
+    expect(renderSproutsSvg({ ...o, style: { petals: { sharp: 1 } } })).not.toBe(d)
+    expect(layoutSprouts({ ...o, ...resolveStyle({ petals: { sharp: 1 } }) }).vines).toEqual(layoutSprouts(o).vines)
+  })
+  test('an invalid style throws from the public functions', () => {
+    expect(() => renderSproutsSvg({ ...o, style: { flowers: [] } })).toThrow(RangeError)
+    expect(() => layoutSprouts({ ...o, ...resolveStyle('none' as never) })).toThrow(RangeError)
+  })
+})
