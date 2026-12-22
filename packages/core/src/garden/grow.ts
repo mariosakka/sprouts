@@ -1,12 +1,18 @@
 // Grows a plant from an anchor on a vine: curved stem, leaves on the stem, flower exactly on the stem tip.
 import { pathModel, pointAt, round1 } from './anchor.js'
-import { SPECIES_SCALE, generateFlower } from './flowers.js'
+import { FLOWER_SPECIES, SPECIES_SCALE, generateFlower } from './flowers.js'
 import { mulberry32 } from './rng.js'
-import type { Anchor, PlantGeometry, PlantNode, PlantSpec, Pt, Species } from './types.js'
+import type { Anchor, FlowerSpec, PetalShapeSpec, PlantGeometry, PlantNode, PlantSpec, Pt, Species } from './types.js'
 
 const rad = (deg: number): number => (deg * Math.PI) / 180
 const unit = (deg: number): Pt => ({ x: Math.cos(rad(deg)), y: Math.sin(rad(deg)) })
 const wrap = (a: number): number => ((((a + 180) % 360) + 360) % 360) - 180
+
+/** The species preset with the petal overrides applied (width is a multiplier). */
+const shaped = (species: Species, s: PetalShapeSpec): FlowerSpec => {
+  const b = FLOWER_SPECIES[species]
+  return { ...b, petals: s.count ?? b.petals, layers: s.layers ?? b.layers, width: b.width * (s.width ?? 1), sharp: s.sharp ?? b.sharp, skew: s.skew ?? b.skew, spread: s.spread ?? b.spread }
+}
 
 /** Final stem direction: upright flowers turn towards the sky, bells towards the ground. */
 function endAngleFor(dir0: number, species: Species): number {
@@ -37,7 +43,7 @@ function growNode(spec: PlantSpec, anchor: Anchor, reach: number, size: number, 
   const bend = reach * 0.1 * (rnd() < 0.5 ? -1 : 1)
   const { stem, tip } = growStem(anchor, reach, dir0, endAngle, bend)
   const tilt = Math.round((rnd() - 0.5) * (spec.species === 'bell' ? 16 : 28))
-  const generated = generateFlower(spec.species, seed, { closed: bud })
+  const generated = generateFlower(spec.shape ? shaped(spec.species, spec.shape) : spec.species, seed, { closed: bud })
   const flower = spec.palette ? { ...generated, palette: spec.palette } : generated
   const scale = SPECIES_SCALE[spec.species] * size
   const out: PlantNode['leaves'] = []

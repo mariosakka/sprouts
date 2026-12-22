@@ -64,6 +64,25 @@ describe('layoutSprouts containment', () => {
     }
     expect(checked).toBeGreaterThan(100000)
   }, 60000)
+  it('keeps the same containment with a species list and a wide petal shape', () => {
+    for (const style of [{ species: ['bloom'] as const }, { species: ['daisy', 'bell'] as const, shape: { width: 3, count: 12 } }]) {
+      for (const variant of SPROUT_VARIANTS) {
+        for (const [w, hh] of [[160, 100], [320, 200], [640, 360]] as const) {
+          for (const seed of [1, 2, 3, 'card-a']) {
+            const L = layoutSprouts({ seed, variant, density: 3, width: w, height: hh, ...style })
+            let deepest = -Infinity
+            let ring = 0
+            for (const [p, half] of artPoints(L)) {
+              deepest = Math.max(deepest, depth(p, w, hh) + half)
+              ring = Math.max(ring, -p.x - L.reach, p.x - w - L.reach, -p.y - L.reach, p.y - hh - L.reach)
+            }
+            expect(deepest, `${variant}/${w}/${seed}`).toBeLessThanOrEqual(SPROUT_OVERLAP + 1e-6)
+            expect(ring, `${variant}/${w}/${seed}`).toBeLessThanOrEqual(1)
+          }
+        }
+      }
+    }
+  }, 60000)
   it('clamps a reach below 12px to 12', () => {
     expect(layoutSprouts({ seed: 1, width: 300, height: 200, reach: 4 }).reach).toBe(12)
   })

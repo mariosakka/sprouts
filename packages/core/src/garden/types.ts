@@ -154,6 +154,8 @@ export interface PlantSpec {
   branchSpecies?: Species[]
   /** Override the species palette (side branches inherit it). */
   palette?: Palette
+  /** Petal overrides for every flower of this plant. */
+  shape?: PetalShapeSpec
 }
 
 export interface PlantNode {
@@ -187,6 +189,12 @@ export interface SproutLayoutOptions {
   width: number
   height: number
   reach?: number
+  /** Only grow these species (default: the five classics). */
+  species?: readonly Species[]
+  /** Draw vines and leaves only; the layout of both is unchanged. */
+  noPlants?: boolean
+  /** Petal overrides for every flower. */
+  shape?: PetalShapeSpec
 }
 
 export interface SproutVine {

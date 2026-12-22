@@ -141,6 +141,7 @@ export function layoutSprouts(opts: SproutLayoutOptions): SproutLayout {
   const variant = !opts.variant || opts.variant === 'auto' ? pickVariant(opts.seed) : opts.variant
   const empty: SproutLayout = { variant, width: w, height: hgt, reach: R, vines: [], plants: [], leaves: [], flowers: 0, buds: 0, fillers: 0, total: 0 }
   if (w < 1 || hgt < 1) return empty
+  const custom = opts.species
   const rnd = mulberry32((Math.imul(seed, 2246822519) ^ (SPROUT_VARIANTS.indexOf(variant) * 97 + density * 13 + 7)) >>> 0)
   const box: Box = { w, h: hgt, r: R }
   const k = Math.min(2, Math.max(0.5, R / 40))
@@ -351,6 +352,10 @@ export function layoutSprouts(opts: SproutLayoutOptions): SproutLayout {
   }
   const pickSpecies = (out: Pt): Species => {
     const r = rnd()
+    if (custom) {
+      if (custom.includes('bell') && (variant === 'hang' ? r < 0.42 : out.y > 0.6 && r < 0.45)) return 'bell'
+      return custom[Math.floor(rnd() * custom.length)] ?? 'bloom'
+    }
     if (variant === 'hang') return r < 0.42 ? 'bell' : r < 0.74 ? 'forgetmenot' : (SPECIES_ALL[Math.floor(rnd() * 4)] ?? 'daisy')
     if (out.y > 0.6 && r < 0.45) return 'bell'
     return SPECIES_ALL[Math.floor(rnd() * SPECIES_ALL.length)] ?? 'bloom'
@@ -383,9 +388,10 @@ export function layoutSprouts(opts: SproutLayoutOptions): SproutLayout {
     if (!v) return false
     const anchor: Anchor = pointAt(v.path, f)
     const out = outwardAt(anchor)
-    const species: Species = kind === 'filler' ? (rnd() < 0.7 ? 'forgetmenot' : 'daisy') : bud ? SPECIES_ALL[Math.floor(rnd() * SPECIES_ALL.length)] ?? 'bloom' : pickSpecies(out)
+    const species: Species = kind === 'filler' ? (custom ? custom[Math.floor(rnd() * custom.length)] ?? 'daisy' : rnd() < 0.7 ? 'forgetmenot' : 'daisy') : bud ? (custom ?? SPECIES_ALL)[Math.floor(rnd() * (custom ?? SPECIES_ALL).length)] ?? 'bloom' : pickSpecies(out)
     const r = radiusFor(kind)
     const ext = FLOWER_SPECIES[species].length * SPECIES_SCALE[species]
+    const tiny: Species = custom && !custom.includes('forgetmenot') ? custom[0] ?? 'daisy' : 'forgetmenot'
     const spread = tip ? between(15, 40) : between(55, 100)
     const rad = (deg: number): number => (deg * Math.PI) / 180
     const sideOut = (s: 1 | -1): number => { const a = rad(anchor.angle - s * spread); return Math.cos(a) * out.x + Math.sin(a) * out.y }
@@ -397,6 +403,8 @@ export function layoutSprouts(opts: SproutLayoutOptions): SproutLayout {
       species, seed: (seed % 100003) * 37 + plants.length * 7 + vine * 101 + 3, anchor, side, spread: Math.round(spread),
       reach: round1(r * 1.15 + between(4, 12) * k), size: round1(Math.max(0.08, r / ext) * 100) / 100,
       leaves: kind === 'filler' ? 0 : bud ? 1 : r > 10 * k ? 1 + Math.floor(rnd() * 2) : Math.floor(rnd() * 2), branches: nb, bud,
+      ...(custom ? { branchSpecies: [...custom] } : {}),
+      ...(opts.shape ? { shape: opts.shape } : {}),
       ...(kind === 'filler' ? { branchSpecies: [species] } : {}),
       ...(rnd() < 0.45 ? { palette: EXTRA_PALETTES[Math.floor(rnd() * EXTRA_PALETTES.length)] } : {}),
     }
@@ -407,7 +415,7 @@ export function layoutSprouts(opts: SproutLayoutOptions): SproutLayout {
       { ...base, branches: 0, size: round1((base.size ?? 1) * 70) / 100, leaves: Math.min(1, base.leaves ?? 0) },
       { ...base, branches: 0, size: round1((base.size ?? 1) * 70) / 100, reach: round1((base.reach ?? 20) * 0.7), leaves: 0, spread: tip ? 10 : 70 },
       { ...base, branches: 0, size: round1((base.size ?? 1) * 50) / 100, reach: round1((base.reach ?? 20) * 0.6), leaves: 0, spread: tip ? 10 : 80 },
-      { ...base, species: 'forgetmenot', branches: 0, size: round1(Math.max(0.08, (6 * k) / (FLOWER_SPECIES.forgetmenot.length * SPECIES_SCALE.forgetmenot)) * 100) / 100, reach: round1(9 * k), leaves: 0, spread: tip ? 10 : 80 },
+      { ...base, species: tiny, branches: 0, size: round1(Math.max(0.08, (6 * k) / (FLOWER_SPECIES[tiny].length * SPECIES_SCALE[tiny])) * 100) / 100, reach: round1(9 * k), leaves: 0, spread: tip ? 10 : 80 },
     ]
     for (const spec of kind === 'filler' ? tries.slice(0, 3) : tries) {
       const res = check(spec, kind === 'filler' ? 0.6 : 0.8)
@@ -518,6 +526,10 @@ export function layoutSprouts(opts: SproutLayoutOptions): SproutLayout {
   })
   const outPlants: SproutPlant[] = plants.map((p, i) => ({ id: `p${i}`, spec: p.spec, delay: round1(timeAt(p.vine, p.f) + 60 + rnd() * 500), duration: Math.round(between(1700, 2700)), flowers: p.flowers, kind: p.kind }))
   const leaves: SproutLeaf[] = leafRaw.map((l, i) => ({ id: `l${i}`, x: l.x, y: l.y, rotate: l.rotate, size: l.size, delay: round1(timeAt(l.vine, l.f) + rnd() * 120), duration: Math.round(between(700, 1000)) }))
-  const total = Math.ceil(Math.max(0, ...vines.map((v) => v.delay + v.duration), ...outPlants.map((p) => p.delay + p.duration), ...leaves.map((l) => l.delay + l.duration)))
-  return { variant, width: w, height: hgt, reach: R, vines, plants: outPlants, leaves, flowers, buds, fillers, total }
+  // Plants are always generated (so every random draw above and below stays the same) and only then dropped.
+  const shown = opts.noPlants ? [] : outPlants
+  const total = Math.ceil(Math.max(0, ...vines.map((v) => v.delay + v.duration), ...shown.map((p) => p.delay + p.duration), ...leaves.map((l) => l.delay + l.duration)))
+  return opts.noPlants
+    ? { variant, width: w, height: hgt, reach: R, vines, plants: [], leaves, flowers: 0, buds: 0, fillers: 0, total }
+    : { variant, width: w, height: hgt, reach: R, vines, plants: shown, leaves, flowers, buds, fillers, total }
 }

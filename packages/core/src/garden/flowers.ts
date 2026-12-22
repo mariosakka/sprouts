@@ -114,7 +114,7 @@ export function generateFlower(spec: FlowerSpec | Species, seed: number, { close
       const angle = wrap(base + (rnd() - 0.5) * s.vary * 30)
       const p = petalPath(L, w, s.sharp, skew)
       petals.push({ layer: l, index: i, angle: r2(angle), d: p.d, veins: p.veins, length: L })
-      extent = Math.max(extent, L)
+      extent = Math.max(extent, L, w)
     }
   }
   const sepals: SepalGeom[] = []
