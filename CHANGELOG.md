@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.9.0](https://github.com/mariosakka/sprouts/compare/v0.8.3...v0.9.0) (2026-12-22)
+
+
+### Features
+
+* layout honours a species list, petal shape and no flowers (internal) ([899b98e](https://github.com/mariosakka/sprouts/commit/899b98e7df29667dd02dae5432276f32da28b20e))
+* style option with flowers and petals settings ([c9888de](https://github.com/mariosakka/sprouts/commit/c9888de876f1ae2bd0ee08a0f0e1c5f4edcdb493))
+* style presets and validation (internal) ([f38175c](https://github.com/mariosakka/sprouts/commit/f38175c999692436be97c66bb31e2b3cd0d02243))
+
 ## [0.8.3](https://github.com/mariosakka/sprouts/compare/v0.8.2...v0.8.3) (2026-12-21)
 
 
