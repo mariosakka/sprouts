@@ -1,6 +1,8 @@
 import { createHash } from 'node:crypto'
 import { describe, expect, test } from 'vitest'
 import { renderSproutsSvg, type Density, type Variant } from './index.js'
+import { growPlant } from './garden/grow.js'
+import { layoutSprouts } from './garden/sproutLayout.js'
 import { resolveStyle } from './style.js'
 
 const sha = (s: string): string => createHash('sha1').update(s).digest('hex')
@@ -52,5 +54,37 @@ describe('resolveStyle', () => {
   })
   test('an empty list points to flowers: none', () => {
     expect(() => resolveStyle({ flowers: [] })).toThrow(/'none'/)
+  })
+})
+
+describe('style in the layout', () => {
+  const base = { seed: 'about', width: 320, height: 200, density: 3 as const }
+  test('a species list is the only source of flowers, branches included', () => {
+    for (const variant of ['corners', 'burst', 'hang'] as const) {
+      const L = layoutSprouts({ ...base, variant, species: ['daisy'] })
+      expect(L.plants.length).toBeGreaterThan(0)
+      for (const p of L.plants) {
+        expect(p.spec.species).toBe('daisy')
+        expect(p.spec.branchSpecies).toEqual(['daisy'])
+        for (const n of growPlant(p.spec).nodes) expect(n.flower.species).toBe('daisy')
+      }
+    }
+  })
+  test('petal shape reaches every flower', () => {
+    const L = layoutSprouts({ ...base, variant: 'burst', species: ['daisy'], shape: { count: 8, layers: 1 } })
+    for (const p of L.plants) for (const n of growPlant(p.spec).nodes) expect(n.flower.petals).toHaveLength(8)
+  })
+  test('no plants keeps the vines and leaves exactly', () => {
+    for (const variant of ['corners', 'burst', 'wrap'] as const) {
+      const a = layoutSprouts({ ...base, variant })
+      const b = layoutSprouts({ ...base, variant, noPlants: true })
+      expect(b.plants).toEqual([])
+      expect([b.flowers, b.buds, b.fillers]).toEqual([0, 0, 0])
+      expect(b.vines).toEqual(a.vines)
+      expect(b.leaves).toEqual(a.leaves)
+      const last = Math.max(...b.vines.map((v) => v.delay + v.duration), ...b.leaves.map((l) => l.delay + l.duration))
+      expect(b.total).toBe(Math.ceil(last))
+      expect(b.total).toBeLessThanOrEqual(a.total)
+    }
   })
 })
