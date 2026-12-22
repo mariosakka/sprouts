@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.14.0](https://github.com/mariosakka/sprouts/compare/v0.13.0...v0.14.0) (2026-12-22)
+
+
+### Features
+
+* four new layouts and six new style presets ([80090e2](https://github.com/mariosakka/sprouts/commit/80090e274994cc51767b609300bd1f6e59d817c8))
+
+
+### Bug Fixes
+
+* **test:** give the layout loops room on slow CI runners ([c982208](https://github.com/mariosakka/sprouts/commit/c982208f4880fb8674d677fe290acb54e51ece53))
+
 ## [0.13.0](https://github.com/mariosakka/sprouts/compare/v0.12.0...v0.13.0) (2026-12-22)
 
 
