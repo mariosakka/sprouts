@@ -72,6 +72,7 @@ Each asset needs `output`, `format`, `width`, `height` and `seed`.
 | `glow` | `boolean` | `false` | Each sprout's light starts as soon as that sprout has grown and keeps travelling along its stems; the flowers sway |
 | `aura` | `boolean` | `true` | The soft halo around the travelling light. `false` keeps only the thin bright line |
 | `colors` | `{ vine?, leaf?, flowers?, glow? }` | teal, blue and gold | Repaint with `#rgb`/`#rrggbb`; `flowers` takes one colour or a list. Invalid values throw a `RangeError` |
+| `style` | `StyleName \| SproutStyle` | `'botanical'` | A preset or your own settings (flowers, petals, spikes, leaves, art style); in the config file it is `"style": "thorny"` or an object. See [Styles](https://github.com/mariosakka/sprouts/blob/main/packages/core/README.md#styles) |
 
 ## Examples
 

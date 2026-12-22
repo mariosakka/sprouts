@@ -8,3 +8,9 @@ test('glow renders extra looping frames', async () => {
   expect(glow.pages).toBeGreaterThan(plain.pages!)
   expect(glow.loop).toBe(0)
 })
+
+test('style changes the render', async () => {
+  const o = { seed: 'about', width: 120, height: 90, density: 1, format: 'gif', fps: 8 } as const
+  const [a, b] = await Promise.all([renderAnimation(o), renderAnimation({ ...o, style: 'ink' })])
+  expect(a.equals(b)).toBe(false)
+})
