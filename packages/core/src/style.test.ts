@@ -129,5 +129,28 @@ describe('light order', () => {
       // flowers are placed with translate(...) scale(...) groups; the last light stroke must come before the last of them
       expect(svg.lastIndexOf('#fff3b8')).toBeLessThan(svg.lastIndexOf('<g transform="translate('))
     }
+
+describe('resolveStyle: vines and leaves', () => {
+  test('defaults resolve to nothing', () => {
+    expect(resolveStyle({ vines: {} })).toEqual({ noPlants: false })
+    expect(resolveStyle({ vines: { spikes: 'none', width: 1 } })).toEqual({ noPlants: false })
+    expect(resolveStyle({ leaves: { size: 1 } })).toEqual({ noPlants: false })
+  })
+  test('values and the thorny preset', () => {
+    expect(resolveStyle({ vines: { spikes: 'thorns' } }).vines).toEqual({ spikes: 'thorns', spikeDensity: 1, width: 1 })
+    expect(resolveStyle('thorny')).toEqual(resolveStyle({ flowers: 'none', vines: { spikes: 'barbs', width: 1.3 }, leaves: { size: 0.8 } }))
+    expect(resolveStyle({ leaves: 'none' }).leaves).toBe('none')
+  })
+  test.each([
+    ['unknown spikes', { vines: { spikes: 'daggers' } }],
+    ['density 0.1', { vines: { spikeDensity: 0.1 } }],
+    ['density 5', { vines: { spikeDensity: 5 } }],
+    ['width 0.4', { vines: { width: 0.4 } }],
+    ['width 3.1', { vines: { width: 3.1 } }],
+    ['leaf size 0.2', { leaves: { size: 0.2 } }],
+    ['leaf size 1.4', { leaves: { size: 1.4 } }],
+    ['leaves: some', { leaves: 'some' }],
+  ])('rejects %s', (_n, style) => {
+    expect(() => resolveStyle(style as never)).toThrow(RangeError)
   })
 })
