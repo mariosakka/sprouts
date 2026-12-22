@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.10.0](https://github.com/mariosakka/sprouts/compare/v0.9.1...v0.10.0) (2026-12-22)
+
+
+### Features
+
+* resolve vine and leaf styles (internal) ([6486509](https://github.com/mariosakka/sprouts/commit/64865090db1b0cab21701ec8b7b280ceb04d4797))
+* vine spikes, leaf options and the thorny preset ([98d492a](https://github.com/mariosakka/sprouts/commit/98d492a312cca7974395ea0cdc38b568dc8c232d))
+
+
+### Bug Fixes
+
+* **test:** restore the closing braces of the light order test ([8f5384c](https://github.com/mariosakka/sprouts/commit/8f5384cac9be8af790f4069c7ba4af516b0580ec))
+
 ## [0.9.1](https://github.com/mariosakka/sprouts/compare/v0.9.0...v0.9.1) (2026-12-22)
 
 
