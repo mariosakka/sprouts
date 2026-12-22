@@ -8,6 +8,8 @@
 
 ![Sprouts growing around a card, with light travelling along the stems](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/glow-card.gif)
 
+**[Try it live: playground and examples →](https://mariosakka.github.io/sprouts/)**
+
 - **No runtime:** the output is an ordinary image, so it works in email, Markdown, static sites and anywhere JavaScript does not.
 - **Two kinds of file:** grow once and hold, or grow and then keep a light travelling forever.
 - **Deterministic:** the same options always render the same frames.
@@ -100,6 +102,7 @@ GIF has a 256-colour palette and is larger than WebP; prefer WebP where browsers
 
 ## Documentation
 
+- [Live demo](https://mariosakka.github.io/sprouts/): the playground, real pages, layouts and colours, running in your browser.
 - [Guide](https://github.com/mariosakka/sprouts/blob/main/docs/guide.md): which package to pick, the concepts and how to place the overlay.
 - [Examples](https://github.com/mariosakka/sprouts/blob/main/docs/examples.md): real pages, every option side by side, colours and the light.
 - [Performance](https://github.com/mariosakka/sprouts/blob/main/docs/performance.md) and [roadmap](https://github.com/mariosakka/sprouts/blob/main/docs/roadmap.md).

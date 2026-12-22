@@ -8,6 +8,8 @@
 
 ![Sprouts growing around a card, with light travelling along the stems](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/glow-hero.gif)
 
+**[Try it live: playground and examples →](https://mariosakka.github.io/sprouts/)**
+
 - **Live or pre-rendered:** components for Vue, React and Angular, a framework-free SVG core, and GIF/WebP files for places without JavaScript.
 - **Six layouts:** `corners`, `edge`, `wrap`, `hang`, `climb` and `burst`, or `auto` to pick one from the seed.
 - **Deterministic:** the same `seed` always draws the same garden, on every render, framework and build.
