@@ -2,13 +2,13 @@ import { layoutSprouts as layout, SPROUT_VARIANTS } from './garden/sproutLayout.
 import type { SproutDensity, SproutLayout, SproutVariant } from './garden/types.js'
 import type { SproutColors } from './render/colors.js'
 import { renderSproutsFrame } from './render/sprouts.js'
-import { resolveStyle, SPROUT_STYLES, type PetalShape, type SproutStyle, type StyleName } from './style.js'
+import { resolveStyle, SPROUT_STYLES, type LeafStyle, type PetalShape, type SpikeKind, type SproutStyle, type StyleName, type VineStyle } from './style.js'
 
 export type { SproutLayout, Species } from './garden/types.js'
 export type Variant = SproutVariant
 export type Density = SproutDensity
 export { SPROUT_VARIANTS }
-export type { SproutColors, PetalShape, SproutStyle, StyleName }
+export type { SproutColors, PetalShape, SproutStyle, StyleName, VineStyle, LeafStyle, SpikeKind }
 export { SPROUT_STYLES }
 
 export interface SproutsOptions {

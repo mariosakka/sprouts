@@ -154,3 +154,45 @@ describe('resolveStyle: vines and leaves', () => {
     expect(() => resolveStyle(style as never)).toThrow(RangeError)
   })
 })
+
+describe('vine and leaf style', () => {
+  const o = { seed: 'about', width: 320, height: 200, variant: 'burst' as const, density: 3 as const }
+  const count = (svg: string, what: string): number => svg.split(what).length - 1
+  const spikes = (svg: string): number => count(svg, 'Z"') // spike paths are the only closed paths with a quadratic edge
+  const filled = (svg: string): number => svg.split('<path d="M').filter((p) => p.includes('Q') && p.includes('Z" fill="#')).length
+  test('spikes appear with the vine, are repeatable and differ by kind', () => {
+    const at = (progress: number, kind: 'thorns' | 'prickles' | 'barbs') => renderSproutsSvg({ ...o, progress, style: { flowers: 'none', vines: { spikes: kind } } })
+    expect(filled(at(0, 'thorns'))).toBe(0)
+    expect(filled(at(0.4, 'thorns'))).toBeGreaterThan(0)
+    expect(spikes(at(0.4, 'thorns'))).toBeLessThanOrEqual(spikes(at(1, 'thorns')))
+    expect(at(1, 'thorns')).toBe(at(1, 'thorns'))
+    expect(new Set([at(1, 'thorns'), at(1, 'prickles'), at(1, 'barbs')]).size).toBe(3)
+    expect(filled(renderSproutsSvg(o))).toBe(0)
+  })
+  test('vine width scales the stroke and nothing else in the layout', () => {
+    const d = renderSproutsSvg({ ...o, style: { flowers: 'none' } })
+    const w = renderSproutsSvg({ ...o, style: { flowers: 'none', vines: { width: 2 } } })
+    const w0 = Number(/stroke-width="([\d.]+)"/.exec(d)?.[1])
+    expect(count(d, `stroke-width="${w0}"`)).toBeGreaterThan(0)
+    expect(count(w, `stroke-width="${Math.round(w0 * 2000) / 1000}"`)).toBe(count(d, `stroke-width="${w0}"`))
+    expect(layoutSprouts({ ...o, ...resolveStyle({ vines: { width: 2, spikes: 'barbs' } }) }).vines).toEqual(layoutSprouts(o).vines)
+  })
+  test('leaves: none removes plant leaves and loose leaves; size changes them', () => {
+    const leaves = (svg: string): number => count(svg, '<g transform="scale(')
+    expect(leaves(renderSproutsSvg(o))).toBeGreaterThan(0)
+    expect(leaves(renderSproutsSvg({ ...o, style: { leaves: 'none' } }))).toBe(0)
+    expect(leaves(renderSproutsSvg({ ...o, style: { flowers: 'none', leaves: 'none' } }))).toBe(0)
+    expect(renderSproutsSvg({ ...o, style: { leaves: { size: 0.5 } } })).not.toBe(renderSproutsSvg(o))
+  })
+  test('tiny boxes and extreme widths stay finite', () => {
+    for (const kind of ['thorns', 'prickles', 'barbs'] as const) {
+      const svg = renderSproutsSvg({ seed: 1, width: 24, height: 20, density: 1, style: { vines: { spikes: kind, width: 3, spikeDensity: 4 } } })
+      expect(svg).not.toMatch(/NaN|Infinity/)
+    }
+  })
+  test('thorny draws no flowers and has barbs', () => {
+    const t = renderSproutsSvg({ ...o, style: 'thorny' })
+    expect(t).toBe(renderSproutsSvg({ ...o, style: { flowers: 'none', vines: { spikes: 'barbs', width: 1.3 }, leaves: { size: 0.8 } } }))
+    expect(filled(t)).toBeGreaterThan(0)
+  })
+})

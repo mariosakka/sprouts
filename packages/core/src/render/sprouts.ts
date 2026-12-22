@@ -1,9 +1,11 @@
 import { easeOut } from '../garden/timeline.js'
-import { itemProgress, layoutSprouts, vineDrawn } from '../garden/sproutLayout.js'
+import { itemProgress, layoutSprouts, seedNumber, vineDrawn } from '../garden/sproutLayout.js'
 import { growPlant } from '../garden/grow.js'
 import type { SproutLayoutOptions } from '../garden/types.js'
 import { repaint, resolveTheme, type SproutColors, type Theme } from './colors.js'
+import type { ResolvedStyle } from '../style.js'
 import { leafDefs, renderLeaf, renderPlant, renderVine } from './plant.js'
+import { renderSpikes } from './spikes.js'
 
 export interface SproutsFrameOptions extends SproutLayoutOptions {
   /** Overall progress 0..1 (times `layout.total` ms). Default 1. */
@@ -16,6 +18,8 @@ export interface SproutsFrameOptions extends SproutLayoutOptions {
   colors?: SproutColors
   /** Soft halo around the travelling light (needs `glow`). Default true. */
   aura?: boolean
+  vines?: ResolvedStyle['vines']
+  leaves?: ResolvedStyle['leaves']
 }
 
 const UID = 's'
@@ -56,21 +60,24 @@ export function renderSproutsFrame(options: SproutsFrameOptions): string {
   // so a light pulse never covers a leaf or a petal.
   let art = ''
   let vineLight = ''
-  for (const v of layout.vines) {
+  const look = options.vines
+  const leafSize = options.leaves === 'none' ? 0 : options.leaves?.size ?? 1
+  for (const [vi, v] of layout.vines.entries()) {
     const drawn = vineDrawn(v, t)
-    art += renderVine(v, drawn, theme)
+    art += renderVine(v, drawn, theme, look?.width)
+    if (look && look.spikes !== 'none') art += renderSpikes(v, drawn, vi, seedNumber(options.seed), { ...look, spikes: look.spikes }, theme.stem)
     const end = v.delay + v.duration
     if (lit(end)) vineLight += pulse(v.path.d, v.path.total, lightAt(end), theme, aura)
   }
   art += vineLight
-  for (const l of layout.leaves) art += renderLeaf(l, easeOut(itemProgress(l, t)), UID, theme)
+  if (leafSize > 0) for (const l of layout.leaves) art += renderLeaf(leafSize === 1 ? l : { ...l, size: l.size * leafSize }, easeOut(itemProgress(l, t)), UID, theme)
   layout.plants.forEach((p, pi) => {
     const lp = itemProgress(p, t)
     const grown = growPlant(p.spec)
     const geometry = { ...grown, nodes: grown.nodes.map((n) => ({ ...n, flower: { ...n.flower, palette: repaint(n.flower.palette, theme, pi) } })) }
     const end = p.delay + p.duration
     const lights = grown.nodes.map((n) => (lit(end) ? pulse(n.stem.d, n.stem.total, lightAt(end), theme, aura) : ''))
-    art += renderPlant(geometry, lp, { uid: `${UID}-p${pi}`, idle: lp >= 1, swayTime: phase * SWAY_SECONDS, theme, lights })
+    art += renderPlant(geometry, lp, { uid: `${UID}-p${pi}`, idle: lp >= 1, swayTime: phase * SWAY_SECONDS, theme, lights, leaves: options.leaves })
   })
   const defs = leafDefs(UID, theme)
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="${-reach} ${-reach} ${W} ${H}">${defs}<g>${art}</g></svg>`
