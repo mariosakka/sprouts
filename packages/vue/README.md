@@ -56,6 +56,7 @@ It is `aria-hidden`; it does not read `prefers-reduced-motion` for you (see [Red
 | `reach` | `number` | `56` | How far the vines extend past the parent, in px (min 12) |
 | `glow` | `boolean` | `false` | Each sprout's light starts as soon as that sprout has grown and keeps travelling along its stems; the flowers sway. With `static` it is one still frame |
 | `aura` | `boolean` | `true` | The soft halo around the travelling light. `false` keeps only the thin bright line |
+| `lightSpeed` | `number` | `1` | How fast the light travels, 0.25 to 4 times the normal speed (needs `glow`). It also runs from a vine into the stems and branches of its plants. Invalid values throw a `RangeError` |
 | `colors` | `{ vine?, leaf?, flowers?, glow? }` | teal, blue and gold | Repaint with `#rgb`/`#rrggbb`; `flowers` takes one colour or a list. Invalid values throw a `RangeError` |
 | `sproutStyle` | `StyleName \| SproutStyle` | `'botanical'` | A preset (`'meadow'`, `'thorny'`, `'ink'`, `'sketch'`, `'flat'`) or your own settings: flowers, petals, spikes, leaves and art style. See [Styles](https://github.com/mariosakka/sprouts/blob/main/packages/core/README.md#styles) |
 | `static` | `boolean` | `false` | Skip the animation and show the final frame |

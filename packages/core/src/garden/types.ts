@@ -169,6 +169,8 @@ export interface PlantNode {
   leaves: { x: number; y: number; rotate: number; size: number }[]
   /** Plant progress at which this node starts growing. */
   start: number
+  /** Where this node leaves the main stem, 0..1 of its length (0 for the main node). */
+  branchAt: number
 }
 
 export interface PlantGeometry {
@@ -216,6 +218,9 @@ export interface SproutPlant {
   duration: number
   /** Open flowers on this plant counted in the density band (main plus side branches; 0 for buds and fillers). */
   flowers: number
+  /** Index in `vines` of the vine the plant grows from, and how far along it (0..1). */
+  vine: number
+  at: number
   /** A main flower, a bud, or a tiny filler blossom. */
   kind: 'flower' | 'bud' | 'filler'
 }
