@@ -8,6 +8,8 @@
 
 ![Sprouts around a card, with light travelling along the stems](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/glow-hero.gif)
 
+**[Try it live: playground and examples →](https://mariosakka.github.io/sprouts/)**
+
 - **Six layouts:** `corners`, `edge`, `wrap`, `hang`, `climb` and `burst`, or `auto` to pick one from the seed.
 - **Deterministic:** the same `seed` always draws the same garden, on every render, framework and build.
 - **Light:** with `glow`, a light travels along each sprout as soon as it has grown, with an optional `aura`.
@@ -156,6 +158,7 @@ Set `aura` to `false` for a thin line of light without the halo. More sets in th
 
 ## Documentation
 
+- [Live demo](https://mariosakka.github.io/sprouts/): the playground, real pages, layouts and colours, running in your browser.
 - [Guide](https://github.com/mariosakka/sprouts/blob/main/docs/guide.md): which package to pick, the concepts and how to place the overlay.
 - [Examples](https://github.com/mariosakka/sprouts/blob/main/docs/examples.md): real pages, every option side by side, colours and the light.
 - [Performance](https://github.com/mariosakka/sprouts/blob/main/docs/performance.md) and [roadmap](https://github.com/mariosakka/sprouts/blob/main/docs/roadmap.md).
