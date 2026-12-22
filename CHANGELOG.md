@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.1](https://github.com/mariosakka/sprouts/compare/v0.10.0...v0.10.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* **docs:** link the live demo site from the READMEs and package homepage ([17524a8](https://github.com/mariosakka/sprouts/commit/17524a831f134eb708c35be4cae94722c99d73df))
+
 ## [0.10.0](https://github.com/mariosakka/sprouts/compare/v0.9.1...v0.10.0) (2026-12-22)
 
 
