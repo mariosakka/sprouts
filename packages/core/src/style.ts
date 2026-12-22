@@ -1,7 +1,8 @@
 import { FLOWER_SPECIES } from './garden/flowers.js'
 import type { PetalShapeSpec, Species } from './garden/types.js'
 
-export type StyleName = 'botanical' | 'meadow'
+export type StyleName = 'botanical' | 'meadow' | 'thorny'
+export type SpikeKind = 'none' | 'thorns' | 'prickles' | 'barbs'
 
 /** Overrides on every flower's petals; omitted fields keep each species' own value. */
 export interface PetalShape extends PetalShapeSpec {
@@ -18,18 +19,36 @@ export interface PetalShape extends PetalShapeSpec {
   spread?: number
 }
 
+export interface VineStyle {
+  /** Spikes along every vine; they grow with it. Default 'none'. */
+  spikes?: SpikeKind
+  /** Multiplier on how many spikes, 0.25 to 4. Default 1. */
+  spikeDensity?: number
+  /** Multiplier on the vine stroke width, 0.5 to 3. Default 1. */
+  width?: number
+}
+
+export interface LeafStyle {
+  /** Multiplier on leaf size, 0.3 to 1.3. Default 1. */
+  size?: number
+}
+
 export interface SproutStyle {
   /** Start from this preset; default 'botanical'. Your other fields override it. */
   preset?: StyleName
   /** Which flowers to grow: `'none'` for vines and leaves only, or a list of species. Default: the five classics. */
   flowers?: 'none' | Species[]
   petals?: PetalShape
+  vines?: VineStyle
+  /** 'none' removes every leaf. */
+  leaves?: 'none' | LeafStyle
 }
 
 /** The presets as plain data, to inspect or spread into your own style. */
 export const SPROUT_STYLES: Record<StyleName, SproutStyle> = {
   botanical: {},
   meadow: { flowers: ['forgetmenot', 'daisy', 'cornflower'] },
+  thorny: { flowers: 'none', vines: { spikes: 'barbs', width: 1.3 }, leaves: { size: 0.8 } },
 }
 
 /** What the garden generator needs; `species` is undefined for the default list. */
@@ -37,10 +56,19 @@ export interface ResolvedStyle {
   species?: readonly Species[]
   noPlants: boolean
   shape?: PetalShapeSpec
+  /** Render-level; undefined when everything is at its default. */
+  vines?: { spikes: Exclude<SpikeKind, 'none'> | 'none'; spikeDensity: number; width: number }
+  leaves?: 'none' | { size: number }
 }
 
 const ALL = Object.keys(FLOWER_SPECIES) as Species[]
 const names = Object.keys(SPROUT_STYLES).join(', ')
+
+const SPIKES: SpikeKind[] = ['none', 'thorns', 'prickles', 'barbs']
+
+function rangeOf(name: string, v: number, lo: number, hi: number): void {
+  if (!Number.isFinite(v) || v < lo || v > hi) throw new RangeError(`style.${name} must be from ${lo} to ${hi}, got ${v}`)
+}
 
 function range(name: string, v: number | undefined, lo: number, hi: number, int = false): void {
   if (v === undefined) return
@@ -65,11 +93,22 @@ export function resolveStyle(style?: StyleName | SproutStyle): ResolvedStyle {
   range('sharp', petals.sharp, 0, 1)
   range('skew', petals.skew, 0, 1)
   range('spread', petals.spread, 20, 360)
+  const v = { ...preset.vines, ...given.vines }
+  if (v.spikes !== undefined && !SPIKES.includes(v.spikes)) throw new RangeError(`style.vines.spikes must be one of ${SPIKES.join(', ')}, got ${String(v.spikes)}`)
+  if (v.spikeDensity !== undefined) rangeOf('vines.spikeDensity', v.spikeDensity, 0.25, 4)
+  if (v.width !== undefined) rangeOf('vines.width', v.width, 0.5, 3)
+  const vines = { spikes: v.spikes ?? 'none', spikeDensity: v.spikeDensity ?? 1, width: v.width ?? 1 }
+  const leafGiven = given.leaves ?? preset.leaves
+  if (leafGiven !== undefined && leafGiven !== 'none' && (typeof leafGiven !== 'object' || leafGiven === null)) throw new RangeError("style.leaves must be 'none' or { size }")
+  if (typeof leafGiven === 'object' && leafGiven.size !== undefined) rangeOf('leaves.size', leafGiven.size, 0.3, 1.3)
+  const leafSize = typeof leafGiven === 'object' ? leafGiven.size ?? 1 : 1
   const list = Array.isArray(flowers) ? [...new Set(flowers)] : undefined
   const isDefault = list && list.length === ALL.length
   return {
     noPlants: flowers === 'none',
     ...(list && !isDefault ? { species: list } : {}),
     ...(Object.keys(petals).length ? { shape: petals } : {}),
+    ...(vines.spikes !== 'none' || vines.spikeDensity !== 1 || vines.width !== 1 ? { vines } : {}),
+    ...(leafGiven === 'none' ? { leaves: 'none' as const } : leafSize !== 1 ? { leaves: { size: leafSize } } : {}),
   }
 }
