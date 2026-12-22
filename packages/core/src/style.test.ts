@@ -129,6 +129,8 @@ describe('light order', () => {
       // flowers are placed with translate(...) scale(...) groups; the last light stroke must come before the last of them
       expect(svg.lastIndexOf('#fff3b8')).toBeLessThan(svg.lastIndexOf('<g transform="translate('))
     }
+  })
+})
 
 describe('resolveStyle: vines and leaves', () => {
   test('defaults resolve to nothing', () => {
