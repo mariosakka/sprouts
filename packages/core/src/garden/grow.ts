@@ -36,7 +36,7 @@ export function growStem(a: Anchor, reach: number, dir0: number, endAngle: numbe
   return { stem, tip: end }
 }
 
-function growNode(spec: PlantSpec, anchor: Anchor, reach: number, size: number, spread: number, start: number, leaves: number, bud: boolean, seed: number, side: 1 | -1): PlantNode {
+function growNode(spec: PlantSpec, anchor: Anchor, reach: number, size: number, spread: number, start: number, leaves: number, bud: boolean, seed: number, side: 1 | -1): Omit<PlantNode, 'branchAt'> {
   const rnd = mulberry32(seed * 40503 + 5)
   const dir0 = anchor.angle - side * spread + (rnd() - 0.5) * 20
   const endAngle = endAngleFor(dir0, spec.species)
@@ -61,7 +61,7 @@ export function growPlant(spec: PlantSpec): PlantGeometry {
   const side = spec.side ?? 1
   const size = spec.size ?? 1
   const main = growNode(spec, spec.anchor, spec.reach ?? 60, size, spec.spread ?? 120, 0, spec.leaves ?? 2, Boolean(spec.bud), spec.seed, side)
-  const nodes = [main]
+  const nodes = [{ ...main, branchAt: 0 }]
   const n = spec.branches ?? 0
   const cycle = spec.branchSpecies ?? ['forgetmenot', 'cornflower', 'daisy']
   for (let k = 0; k < n; k++) {
@@ -69,7 +69,7 @@ export function growPlant(spec: PlantSpec): PlantGeometry {
     const a = pointAt(main.stem, f)
     const sp = cycle[k % cycle.length] ?? 'forgetmenot'
     const sub = { ...spec, species: sp }
-    nodes.push(growNode(sub, a, (spec.reach ?? 60) * 0.55, size * 0.65, 50, 0.22 + k * 0.14, 0, n > 1 && k === n - 1, spec.seed * 31 + k + 1, (k % 2 ? 1 : -1) * side as 1 | -1))
+    nodes.push({ ...growNode(sub, a, (spec.reach ?? 60) * 0.55, size * 0.65, 50, 0.22 + k * 0.14, 0, n > 1 && k === n - 1, spec.seed * 31 + k + 1, (k % 2 ? 1 : -1) * side as 1 | -1), branchAt: f })
   }
   let x0 = Infinity; let x1 = -Infinity; let y0 = Infinity; let y1 = -Infinity
   for (const nd of nodes) {

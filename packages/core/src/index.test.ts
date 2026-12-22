@@ -53,8 +53,8 @@ test('colors reject anything that is not hex', () => {
 
 test('aura: false draws only the thin light, without the halo', () => {
   const g = { seed: 'a', width: 320, height: 200, glow: true }
-  expect(renderSproutsSvg(g)).toContain('stroke-width="8"')
+  expect(renderSproutsSvg(g)).toContain('stroke-width="9"')
   const bare = renderSproutsSvg({ ...g, aura: false })
-  expect(bare).not.toContain('stroke-width="8"')
+  expect(bare).not.toContain('stroke-width="9"')
   expect(pulses(bare)).toBe(pulses(renderSproutsSvg(g)))
 })

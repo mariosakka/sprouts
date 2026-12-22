@@ -110,6 +110,8 @@ footer{padding:48px 0 60px;color:var(--muted);font-size:14px}
       </details>
       <label>Colours</label>
       <div class="sw" id="colors"></div>
+      <label for="speed">Light speed <span id="speedv">1</span>×</label>
+      <input id="speed" type="range" min="0.25" max="4" step="0.25" value="1">
       <div class="chk"><label><input id="glow" type="checkbox" checked> Light</label><label><input id="aura" type="checkbox" checked> Aura</label></div>
       <div class="row" style="margin-top:16px"><button class="mini" id="replay">Replay growth</button><button class="mini" id="copy">Copy code</button></div>
       <pre id="code"></pre>
@@ -200,7 +202,7 @@ const palettes = {
   sunset: { label: 'Sunset', dot: 'linear-gradient(135deg,#f08a3c,#e5533d)', colors: { flowers: ['#f08a3c', '#e5533d', '#f2c14e'], leaf: '#6b7a2e', vine: '#7a5a2a', glow: '#ffb36b' } },
   mono: { label: 'Mono', dot: 'linear-gradient(135deg,#e9e6dc,#8a8f86)', colors: { flowers: '#e9e6dc', leaf: '#8a8f86', vine: '#b4b8ae', glow: '#ffffff' } },
 }
-const state = { seed: 'about', variant: 'auto', density: 2, reach: 56, glow: true, aura: true, palette: 'default', preset: 'botanical', ov: {} }
+const state = { seed: 'about', variant: 'auto', density: 2, reach: 56, glow: true, aura: true, speed: 1, palette: 'default', preset: 'botanical', ov: {} }
 const W = 320, H = 200, FRAME_MS = 33
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
 let raf = 0, visible = true
@@ -214,7 +216,7 @@ const styleObj = () => {
   if (Object.keys(d).length) s.draw = d
   return s
 }
-const opts = () => ({ seed: state.seed, width: W, height: H, variant: state.variant, density: state.density, reach: state.reach, glow: state.glow, aura: state.aura, colors: palettes[state.palette].colors, style: styleObj() })
+const opts = () => ({ seed: state.seed, width: W, height: H, variant: state.variant, density: state.density, reach: state.reach, glow: state.glow, aura: state.aura, lightSpeed: state.speed, colors: palettes[state.palette].colors, style: styleObj() })
 
 function place() {
   const r = state.reach, fit = $('fit'), stage = $('stage')
@@ -248,7 +250,7 @@ const lit = (v) => (Array.isArray(v) ? `[${v.map(lit).join(', ')}]` : `'${v}'`)
 const lit2 = (v) => '{' + JSON.stringify(v).replace(/"(\w+)":/g, '$1: ').replace(/"/g, "'").replace(/,/g, ', ').slice(1, -1).replace(/^/, ' ').replace(/$/, ' ') + '}'
 function code() {
   const c = palettes[state.palette].colors
-  const a = [`seed="${state.seed}"`, state.variant !== 'auto' && `variant="${state.variant}"`, state.density !== 2 && `density={${state.density}}`, state.reach !== 56 && `reach={${state.reach}}`, state.glow && 'glow', state.glow && !state.aura && 'aura={false}', Object.keys(styleObj()).length > 1 ? `sproutStyle={${lit2(styleObj())}}` : state.preset !== 'botanical' && `sproutStyle="${state.preset}"`, c && `colors={{ ${Object.entries(c).map(([k, v]) => `${k}: ${lit(v)}`).join(', ')} }}`]
+  const a = [`seed="${state.seed}"`, state.variant !== 'auto' && `variant="${state.variant}"`, state.density !== 2 && `density={${state.density}}`, state.reach !== 56 && `reach={${state.reach}}`, state.glow && 'glow', state.glow && !state.aura && 'aura={false}', state.glow && state.speed !== 1 && `lightSpeed={${state.speed}}`, Object.keys(styleObj()).length > 1 ? `sproutStyle={${lit2(styleObj())}}` : state.preset !== 'botanical' && `sproutStyle="${state.preset}"`, c && `colors={{ ${Object.entries(c).map(([k, v]) => `${k}: ${lit(v)}`).join(', ')} }}`]
   $('code').textContent = `<Sprouts ${a.filter(Boolean).join(' ')} />`
 }
 
@@ -259,6 +261,7 @@ $('shuffle').onclick = () => { state.seed = Math.random().toString(36).slice(2, 
 $('variant').onchange = (e) => { state.variant = e.target.value; update() }
 $('reach').oninput = (e) => { state.reach = +e.target.value; $('reachv').textContent = state.reach; update() }
 $('glow').onchange = (e) => { state.glow = e.target.checked; $('aura').disabled = !state.glow; update() }
+$('speed').oninput = (e) => { state.speed = +e.target.value; $('speedv').textContent = state.speed; update() }
 $('aura').onchange = (e) => { state.aura = e.target.checked; update() }
 $('preset').onchange = (e) => {
   state.preset = e.target.value; state.ov = {}

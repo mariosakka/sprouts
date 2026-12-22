@@ -48,6 +48,7 @@ The SVG is `width + 2 * reach` by `height + 2 * reach`, so place it offset by `-
 | `reach` | `number` | `56` | How far the vines extend past the box, in px (min 12) |
 | `glow` | `boolean` | `false` | Each sprout's light starts as soon as that sprout has grown and keeps travelling along its stems; the flowers sway |
 | `aura` | `boolean` | `true` | The soft halo around the travelling light. `false` keeps only the thin bright line |
+| `lightSpeed` | `number` | `1` | How fast the light travels, 0.25 to 4 times the normal speed (needs `glow`). It also runs from a vine into the stems and branches of its plants. Invalid values throw a `RangeError` |
 | `style` | `'botanical' \| 'meadow' \| 'thorny' \| 'ink' \| 'sketch' \| 'flat' \| { preset?, flowers?, petals?, vines?, leaves?, draw? }` | `'botanical'` | A preset or your own settings: which `flowers` grow (`'none'` for vines and leaves only, or a list of species) the `petals` shape, spikes on the `vines`, the `leaves` and the art style `draw` ([Styles](#styles)). Invalid values throw a `RangeError` |
 | `colors` | `{ vine?, leaf?, flowers?, glow? }` | teal, blue and gold | Repaint with `#rgb`/`#rrggbb`; `flowers` takes one colour or a list. Invalid values throw a `RangeError` |
 

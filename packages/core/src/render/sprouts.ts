@@ -15,6 +15,8 @@ export interface SproutsFrameOptions extends SproutLayoutOptions {
   phase?: number
   /** 0..1, wraps: one light pass after everything has grown, for looping frames. Default: the light clock follows `phase`. */
   lightPhase?: number
+  /** Light speed multiplier, 0.25 to 4. Default 1. */
+  lightSpeed?: number
   glow?: boolean
   colors?: SproutColors
   /** Soft halo around the travelling light (needs `glow`). Default true. */
@@ -34,13 +36,17 @@ const GLOW_PASSES = 6
 /** One light pass, ms. */
 const PASS_MS = (SWAY_SECONDS * 1000) / GLOW_PASSES
 
-/** Short light pulse travelling along a stem, `pos` (0..1) of the way through its pass; dashes in real px (librsvg ignores pathLength). */
-function pulse(d: string, length: number, pos: number, theme: Theme, aura: boolean): string {
+/** Length in px of the bright part of a light on a path of `length`: sized in pixels, so a long vine gets the same small comet as a short one. */
+const coreOf = (length: number): number => Math.min(0.14 * length, 26)
+
+/** Short light pulse whose tail is `start` px along a stem (negative: still entering); dashes in real px (librsvg ignores pathLength). */
+function pulse(d: string, length: number, start: number, theme: Theme, aura: boolean): string {
   if (length < 1) return ''
-  const start = (pos * 1.4 - 0.2) * length
-  const dash = (w: number, o: number, c: string, share: number): string =>
-    `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${o}" stroke-dasharray="${(share * length).toFixed(2)} ${(2 * length).toFixed(2)}" stroke-dashoffset="${(-start).toFixed(2)}"/>`
-  return (aura ? dash(8, 0.45, theme.halo, 0.2) : '') + dash(3, 1, theme.core, 0.14)
+  const core = coreOf(length)
+  const dash = (w: number, o: number, c: string, from: number, len: number): string =>
+    `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${o}" stroke-dasharray="${len.toFixed(2)} ${(2 * length).toFixed(2)}" stroke-dashoffset="${(-from).toFixed(2)}"/>`
+  // Two soft layers that hug the core and fade out around it, instead of one wide block that runs past it.
+  return (aura ? dash(9, 0.16, theme.halo, start - 7, core + 14) + dash(5.5, 0.32, theme.halo, start - 3, core + 6) : '') + dash(3, 1, theme.core, start, core)
 }
 
 /** One whole overlay frame as an SVG string (Sprouts.vue, framework-free). */
@@ -52,10 +58,12 @@ export function renderSproutsFrame(options: SproutsFrameOptions): string {
   const phase = (((options.phase ?? 0) % 1) + 1) % 1
   const t = progress * layout.total
   const { reach, width, height } = layout
-  // Each sprout's light starts the moment that sprout has grown and then runs on its own clock, so the lights are out of step.
+  // Each vine's light starts the moment that vine has finished growing and runs on its own clock, so the lights are out of step.
   // The clock is the wall time (phase turns), or, with `lightPhase`, one pass after the whole growth.
-  const clock = options.lightPhase !== undefined ? layout.total + options.lightPhase * PASS_MS : phase * SWAY_SECONDS * 1000
-  const lightAt = (end: number): number => ((((clock - end) / PASS_MS) % 1) + 1) % 1
+  const speed = options.lightSpeed ?? 1
+  if (!Number.isFinite(speed) || speed < 0.25 || speed > 4) throw new RangeError(`lightSpeed must be from 0.25 to 4, got ${speed}`)
+  const base = options.lightPhase !== undefined ? layout.total : phase * SWAY_SECONDS * 1000
+  const lightAt = (end: number): number => ((((((base - end) / PASS_MS) * speed + (options.lightPhase ?? 0)) % 1) + 1) % 1)
   const lit = (end: number): boolean => Boolean(options.glow) && t >= end
   const W = width + 2 * reach
   const H = height + 2 * reach
@@ -63,6 +71,8 @@ export function renderSproutsFrame(options: SproutsFrameOptions): string {
   // so a light pulse never covers a leaf or a petal.
   let art = ''
   let vineLight = ''
+  const grownPlants = layout.plants.map((p) => growPlant(p.spec))
+  const plantLights: string[][] = layout.plants.map(() => [])
   const look = options.vines
   const leafSize = options.leaves === 'none' ? 0 : options.leaves?.size ?? 1
   for (const [vi, v] of layout.vines.entries()) {
@@ -70,16 +80,26 @@ export function renderSproutsFrame(options: SproutsFrameOptions): string {
     art += renderVine(v, drawn, theme, look?.width, options.draw)
     if (look && look.spikes !== 'none') art += renderSpikes(v, drawn, vi, seedNumber(options.seed), { ...look, spikes: look.spikes }, theme.stem)
     const end = v.delay + v.duration
-    if (lit(end)) vineLight += pulse(v.path.d, v.path.total, lightAt(end), theme, aura)
+    if (!lit(end)) continue
+    // The light runs down the vine, and where a plant leaves it, on along the plant's stem and into its branches, at the same px speed.
+    const kids = layout.plants.flatMap((p, pi) => (p.vine === vi && lit(p.delay + p.duration) ? [{ pi, a: p.at * v.path.total, nodes: grownPlants[pi]!.nodes }] : []))
+    const reach = (nodes: (typeof kids)[number]['nodes']): number => Math.max(...nodes.map((n) => n.branchAt * nodes[0]!.stem.total + n.stem.total))
+    const route = Math.max(v.path.total, ...kids.map((k) => k.a + reach(k.nodes)))
+    const tail = (lightAt(end) * 1.4 - 0.2) * route
+    vineLight += pulse(v.path.d, v.path.total, tail, theme, aura)
+    const head = tail + coreOf(v.path.total)
+    for (const k of kids) {
+      const main = k.nodes[0]!.stem.total
+      plantLights[k.pi] = k.nodes.map((n) => pulse(n.stem.d, n.stem.total, head - k.a - n.branchAt * main - coreOf(n.stem.total), theme, aura))
+    }
   }
   art += vineLight
   if (leafSize > 0) for (const l of layout.leaves) art += renderLeaf(leafSize === 1 ? l : { ...l, size: l.size * leafSize }, easeOut(itemProgress(l, t)), UID, theme, options.draw)
   layout.plants.forEach((p, pi) => {
     const lp = itemProgress(p, t)
-    const grown = growPlant(p.spec)
+    const grown = grownPlants[pi]!
     const geometry = { ...grown, nodes: grown.nodes.map((n) => ({ ...n, flower: { ...n.flower, palette: repaint(n.flower.palette, theme, pi) } })) }
-    const end = p.delay + p.duration
-    const lights = grown.nodes.map((n) => (lit(end) ? pulse(n.stem.d, n.stem.total, lightAt(end), theme, aura) : ''))
+    const lights = plantLights[pi]!
     art += renderPlant(geometry, lp, { uid: `${UID}-p${pi}`, idle: lp >= 1, swayTime: phase * SWAY_SECONDS, theme, lights, leaves: options.leaves, draw: options.draw })
   })
   const defs = leafDefs(UID, theme)

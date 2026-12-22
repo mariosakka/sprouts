@@ -524,7 +524,7 @@ export function layoutSprouts(opts: SproutLayoutOptions): SproutLayout {
     const duration = Math.min(1800, Math.max(600, 400 + b.path.total * 4)) * between(0.8, 1.2)
     vines.push({ id: `v${i}`, path: b.path, width: round1((b.branch ? 1.6 : 2.4) * Math.min(1.4, Math.max(0.8, k))), delay: round1(delay), duration: Math.round(duration), ease: Math.round(between(1.3, 2.7) * 100) / 100 })
   })
-  const outPlants: SproutPlant[] = plants.map((p, i) => ({ id: `p${i}`, spec: p.spec, delay: round1(timeAt(p.vine, p.f) + 60 + rnd() * 500), duration: Math.round(between(1700, 2700)), flowers: p.flowers, kind: p.kind }))
+  const outPlants: SproutPlant[] = plants.map((p, i) => ({ id: `p${i}`, spec: p.spec, delay: round1(timeAt(p.vine, p.f) + 60 + rnd() * 500), duration: Math.round(between(1700, 2700)), flowers: p.flowers, vine: p.vine, at: p.f, kind: p.kind }))
   const leaves: SproutLeaf[] = leafRaw.map((l, i) => ({ id: `l${i}`, x: l.x, y: l.y, rotate: l.rotate, size: l.size, delay: round1(timeAt(l.vine, l.f) + rnd() * 120), duration: Math.round(between(700, 1000)) }))
   // Plants are always generated (so every random draw above and below stays the same) and only then dropped.
   const shown = opts.noPlants ? [] : outPlants
