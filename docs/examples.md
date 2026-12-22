@@ -54,7 +54,7 @@ Every picture below is a Chrome render of the core output around a real componen
 | --- | --- | --- |
 | ![moss](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/seed-moss.png) | ![fern](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/seed-fern.png) | ![ivy](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/seed-ivy.png) |
 
-**Variant** — where the vines grow from (`corners`, `edge`, `wrap`, `hang`, `climb`, `burst`; `auto` picks one from the seed):
+**Variant** — where the vines grow from (`corners`, `edge`, `wrap`, `hang`, `climb`, `burst`, `frame`, `top`, `bottom`, `sides`; `auto` picks one of the first six from the seed):
 
 | corners | edge | wrap |
 | --- | --- | --- |
@@ -63,6 +63,12 @@ Every picture below is a Chrome render of the core output around a real componen
 | hang | climb | burst |
 | --- | --- | --- |
 | ![hang](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/variant-hang.png) | ![climb](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/variant-climb.png) | ![burst](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/variant-burst.png) |
+
+The four newer layouts:
+
+| `frame` | `top` | `bottom` | `sides` |
+| --- | --- | --- | --- |
+| <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/variant-frame.png" alt="frame" width="220"> | <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/variant-top.png" alt="top" width="220"> | <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/variant-bottom.png" alt="bottom" width="220"> | <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/variant-sides.png" alt="sides" width="220"> |
 
 **Density** — about 3-4, 6-9 or 10-14 flowers:
 
@@ -119,6 +125,16 @@ Use the object as the `colors` prop or input (see each package), or under `"colo
 | <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/style-ink.png" alt="Ink" width="220"> | <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/style-sketch.png" alt="Sketch" width="220"> | <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/style-flat.png" alt="Flat" width="220"> |
 
 Only the drawing changes, never the layout.
+
+### More looks
+
+| `autumn` | `night` | `pastel` |
+| --- | --- | --- |
+| <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/style-autumn.png" alt="autumn" width="220"> | <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/style-night.png" alt="night" width="220"> | <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/style-pastel.png" alt="pastel" width="220"> |
+
+| `lush` | `delicate` | `woodcut` |
+| --- | --- | --- |
+| <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/style-lush.png" alt="lush" width="220"> | <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/style-delicate.png" alt="delicate" width="220"> | <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/style-woodcut.png" alt="woodcut" width="220"> |
 
 ### Spikes
 

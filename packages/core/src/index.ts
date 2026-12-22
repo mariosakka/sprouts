@@ -51,5 +51,6 @@ export function layoutSprouts(options: SproutsOptions): SproutLayout {
 
 /** One frame of the overlay as an SVG string, sized (width + 2 reach) x (height + 2 reach) with origin at -reach. */
 export function renderSproutsSvg(options: SvgFrameOptions): string {
-  return renderSproutsFrame({ ...base(options), progress: options.progress, phase: options.phase, lightPhase: options.lightPhase, glow: options.glow, colors: options.colors, aura: options.aura, lightSpeed: options.lightSpeed })
+  const style = resolveStyle(options.style)
+  return renderSproutsFrame({ ...base(options), progress: options.progress, phase: options.phase, lightPhase: options.lightPhase, glow: options.glow, colors: style.colors || options.colors ? { ...style.colors, ...options.colors } : undefined, aura: options.aura, lightSpeed: options.lightSpeed })
 }

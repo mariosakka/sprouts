@@ -1,7 +1,8 @@
 import { FLOWER_SPECIES } from './garden/flowers.js'
 import type { PetalShapeSpec, Species } from './garden/types.js'
+import type { SproutColors } from './render/colors.js'
 
-export type StyleName = 'botanical' | 'meadow' | 'thorny' | 'ink' | 'sketch' | 'flat'
+export type StyleName = 'botanical' | 'meadow' | 'thorny' | 'ink' | 'sketch' | 'flat' | 'autumn' | 'night' | 'pastel' | 'lush' | 'delicate' | 'woodcut'
 export type SpikeKind = 'none' | 'thorns' | 'prickles' | 'barbs'
 
 /** Overrides on every flower's petals; omitted fields keep each species' own value. */
@@ -54,6 +55,8 @@ export interface SproutStyle {
   /** 'none' removes every leaf. */
   leaves?: 'none' | LeafStyle
   draw?: DrawStyle
+  /** Default colours of the style; the `colors` option, when given, wins field by field. */
+  colors?: SproutColors
 }
 
 /** The presets as plain data, to inspect or spread into your own style. */
@@ -64,6 +67,12 @@ export const SPROUT_STYLES: Record<StyleName, SproutStyle> = {
   ink: { draw: { fill: 'none', outline: true, line: 1.2 } },
   sketch: { draw: { fill: 'flat', outline: true, wobble: 0.8 } },
   flat: { draw: { fill: 'flat' } },
+  autumn: { colors: { vine: '#7a4a2a', leaf: '#b8642a', flowers: ['#e8a13a', '#d9622b', '#c23b3b'], glow: '#ffcf6b' } },
+  night: { colors: { vine: '#3b4a7a', leaf: '#4a5f9a', flowers: ['#8fa8ff', '#c7a6ff', '#f4f0ff'], glow: '#bcd2ff' } },
+  pastel: { colors: { vine: '#8bbfa8', leaf: '#a9d8c0', flowers: ['#f7b6c8', '#c9b8f0', '#fbe3a0'] }, draw: { line: 0.8 } },
+  lush: { petals: { layers: 3 }, vines: { width: 1.4 }, leaves: { size: 1.3 } },
+  delicate: { petals: { width: 0.7 }, vines: { width: 0.6 }, leaves: { size: 0.7 }, draw: { line: 0.7 } },
+  woodcut: { draw: { fill: 'flat', outline: true, line: 1.8, wobble: 0.3 } },
 }
 
 /** What the garden generator needs; `species` is undefined for the default list. */
@@ -75,6 +84,8 @@ export interface ResolvedStyle {
   vines?: { spikes: Exclude<SpikeKind, 'none'> | 'none'; spikeDensity: number; width: number }
   leaves?: 'none' | { size: number }
   draw?: { fill: 'gradient' | 'flat' | 'none'; outline: boolean; line: number; wobble: number }
+  /** The style's own colours; the renderers merge them under the `colors` option. */
+  colors?: SproutColors
 }
 
 const ALL = Object.keys(FLOWER_SPECIES) as Species[]
@@ -133,6 +144,7 @@ export function resolveStyle(style?: StyleName | SproutStyle): ResolvedStyle {
     ...(Object.keys(petals).length ? { shape: petals } : {}),
     ...(vines.spikes !== 'none' || vines.spikeDensity !== 1 || vines.width !== 1 ? { vines } : {}),
     ...(leafGiven === 'none' ? { leaves: 'none' as const } : leafSize !== 1 ? { leaves: { size: leafSize } } : {}),
+    ...(given.colors || preset.colors ? { colors: { ...preset.colors, ...given.colors } } : {}),
     ...(draw.fill !== 'gradient' || draw.outline || draw.line !== 1 || draw.wobble !== 0 ? { draw } : {}),
   }
 }

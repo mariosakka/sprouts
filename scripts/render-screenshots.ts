@@ -27,7 +27,7 @@ const examples: Record<string, [string, Kind, Opts][]> = {
 for (const [pkg, items] of Object.entries(examples)) for (const [name, kind, o] of items) await still(`${pkg}-${name}.png`, kind, o)
 
 // galleries used by docs/examples.md
-for (const v of ['corners', 'edge', 'wrap', 'hang', 'climb', 'burst'] as Variant[]) await still(`variant-${v}.png`, 'small', { seed: 'fern', variant: v, density: 3 })
+for (const v of ['corners', 'edge', 'wrap', 'hang', 'climb', 'burst', 'frame', 'top', 'bottom', 'sides'] as Variant[]) await still(`variant-${v}.png`, 'small', { seed: 'fern', variant: v, density: 3 })
 for (const sd of ['moss', 'fern', 'ivy']) await still(`seed-${sd}.png`, 'small', { seed: sd })
 for (const d of [1, 2, 3] as Density[]) await still(`density-${d}.png`, 'small', { seed: 'fern', density: d })
 for (const r of [24, 56, 120]) await still(`reach-${r}.png`, 'small', { seed: 'fern', reach: r })
@@ -41,6 +41,7 @@ await still('style-petals.png', 'small', { seed: 'fern', density: 3, style: { fl
 
 for (const kind of ['thorns', 'prickles', 'barbs'] as const) await still(`style-${kind}.png`, 'small', { seed: 'fern', density: 3, style: { flowers: 'none', vines: { spikes: kind } } })
 for (const name of ['ink', 'sketch', 'flat'] as const) await still(`style-${name}.png`, 'small', { seed: 'fern', density: 3, style: name })
+for (const name of ['autumn', 'night', 'pastel', 'lush', 'delicate', 'woodcut'] as const) await still(`style-${name}.png`, 'small', { seed: 'fern', density: 3, style: name })
 await still('style-thorny.png', 'small', { seed: 'fern', density: 3, style: 'thorny' })
 
 await still('aura-off.png', 'small', { seed: 'fern', density: 3, glow: true, aura: false }, { lightPhase: 0.33 })

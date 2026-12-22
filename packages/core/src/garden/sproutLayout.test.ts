@@ -108,7 +108,7 @@ describe('layoutSprouts variety', () => {
   })
   it('auto picks a variant from the seed: neighbouring numeric seeds differ, strings spread too', () => {
     for (let s = 0; s < 30; s++) expect(pickVariant(s)).not.toBe(pickVariant(s + 1))
-    expect(new Set(Array.from({ length: 12 }, (_, i) => pickVariant(i))).size).toBe(SPROUT_VARIANTS.length)
+    expect(new Set(Array.from({ length: 12 }, (_, i) => pickVariant(i))).size).toBe(6)
     expect(new Set(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j'].map(pickVariant)).size).toBeGreaterThanOrEqual(4)
     expect(layoutSprouts({ seed: 7, width: 300, height: 200 }).variant).toBe(pickVariant(7))
   })

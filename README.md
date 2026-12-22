@@ -11,7 +11,7 @@
 **[Try it live: playground and examples →](https://mariosakka.github.io/sprouts/)**
 
 - **Live or pre-rendered:** components for Vue, React and Angular, a framework-free SVG core, and GIF/WebP files for places without JavaScript.
-- **Six layouts:** `corners`, `edge`, `wrap`, `hang`, `climb` and `burst`, or `auto` to pick one from the seed.
+- **Ten layouts:** `corners`, `edge`, `wrap`, `hang`, `climb`, `burst`, `frame`, `top`, `bottom` and `sides`, or `auto` to pick one of the first six from the seed.
 - **Deterministic:** the same `seed` always draws the same garden, on every render, framework and build.
 - **Light:** with `glow`, a light travels along each sprout as soon as it has grown, with an optional `aura`.
 - **Themeable:** repaint the vines, leaves, flowers and light with `colors`.
@@ -47,7 +47,7 @@ Vue and Angular work the same way; see their READMEs. The overlay ships no CSS: 
 | Option | What it does |
 | --- | --- |
 | `seed` | Same seed, same sprouts |
-| `variant` | `corners`, `edge`, `wrap`, `hang`, `climb`, `burst` or `auto` |
+| `variant` | `corners`, `edge`, `wrap`, `hang`, `climb`, `burst`, `frame`, `top`, `bottom`, `sides` or `auto` |
 | `density` | `1`, `2` or `3`: about 3-4, 6-9 or 10-14 flowers |
 | `reach` | How far the vines extend past the box, in px |
 | `glow`, `aura` | Travelling light, and its soft halo |
