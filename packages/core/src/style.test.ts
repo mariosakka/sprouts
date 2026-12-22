@@ -7,14 +7,14 @@ import { resolveStyle } from './style.js'
 
 const sha = (s: string): string => createHash('sha1').update(s).digest('hex')
 
-// Hashes of the output before styles existed: a style that is not given must never change the picture.
+// Hashes of the default output (light drawn under leaves and flowers): a style that is not given must never change the picture.
 const PINNED: [string, Variant, Density, string][] = [
-  ['about', 'corners', 2, 'e3b0e34e3f985d7760e782415c7be58a60c0e935'],
-  ['hero', 'burst', 3, 'fe58e0e3faaed8171cd49b67f492b8f0fe2e1146'],
-  ['fern', 'wrap', 1, 'a1142ec73c6d739ed188af8f8658d86c51dfda0b'],
-  ['lost', 'hang', 2, '75277ef15bf675c42d00f714e7b7c5eab09654dc'],
-  ['dash', 'climb', 2, '6c4dd3bccb719179e6ed557112ace9dd1a1761be'],
-  ['login', 'edge', 2, '9b11d65327322e9de795f465e143bb918e3ce4d4'],
+  ['about', 'corners', 2, 'a2ad1d1608fe329d32f28d155e2fcdd5a335d0bf'],
+  ['hero', 'burst', 3, 'da4db1f75fa335b97ed02055c79ed4e4970bd53f'],
+  ['fern', 'wrap', 1, '500c1b2b9f365688c87533e859258b2550d8661d'],
+  ['lost', 'hang', 2, 'a625905ccc3ffeb48f432f28d670323c4e86e8ec'],
+  ['dash', 'climb', 2, 'ade1eac8e03725bd558ae9c76e4501cf52f886c5'],
+  ['login', 'edge', 2, '3dcfce3887a000db481b88a3ca70cad950063ec0'],
 ]
 const frame = (seed: string, variant: Variant, density: Density) => ({ seed, width: 320, height: 200, variant, density, glow: true, progress: 0.7, phase: 0.2 })
 
@@ -118,5 +118,16 @@ describe('style option', () => {
   test('an invalid style throws from the public functions', () => {
     expect(() => renderSproutsSvg({ ...o, style: { flowers: [] } })).toThrow(RangeError)
     expect(() => layoutSprouts({ ...o, ...resolveStyle('none' as never) })).toThrow(RangeError)
+  })
+})
+
+describe('light order', () => {
+  test('the travelling light is drawn under the leaves and flowers', () => {
+    for (const [seed, variant] of [['about', 'corners'], ['hero', 'burst'], ['fern', 'wrap']] as const) {
+      const svg = renderSproutsSvg({ seed, width: 320, height: 200, variant, density: 3, glow: true, lightPhase: 0.3 })
+      expect(svg.includes('#fff3b8')).toBe(true)
+      // flowers are placed with translate(...) scale(...) groups; the last light stroke must come before the last of them
+      expect(svg.lastIndexOf('#fff3b8')).toBeLessThan(svg.lastIndexOf('<g transform="translate('))
+    }
   })
 })
