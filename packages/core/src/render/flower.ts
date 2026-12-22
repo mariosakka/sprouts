@@ -1,6 +1,7 @@
 import { parsePath } from '../garden/anchor.js'
 import { easeOut, petalPhase, phase, ramp } from '../garden/timeline.js'
 import type { FlowerGeometry } from '../garden/types.js'
+import { inked, lineOf, wobble, type DrawLook } from './draw.js'
 
 export interface FlowerRenderOptions {
   /** Unique id prefix: gradient/filter ids inside the returned markup are `${uid}-...`. */
@@ -9,6 +10,8 @@ export interface FlowerRenderOptions {
   idle?: boolean
   /** Seconds the sway has been running; drives the sway angle. Default 0. */
   swayTime?: number
+  /** Art style; omitted draws the default gradient petals. */
+  draw?: DrawLook
 }
 
 const n = (v: number): string => String(Math.round(v * 1e4) / 1e4)
@@ -54,18 +57,25 @@ export function renderFlower(geometry: FlowerGeometry, progress: number, options
   const perLayer = g.petals.length / g.layers
   const swell = g.closed ? 0.6 : 0.42
   const bud = easeOut(ph.bud)
+  const draw = options.draw
+  const line = lineOf(draw)
+  const ink = inked(draw)
+  // Widths keep their original spelling (.9) at the default so the default picture stays byte-identical.
+  const sw = (v: number): string => (line === 1 ? String(v).replace(/^0\./, '.') : n(v * line))
+  const wob = draw?.wobble
+  const fill = draw?.fill ?? 'gradient'
   const stops = (c: readonly string[]): string => `<stop offset="0" stop-color="${c[0]}"/><stop offset=".55" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/>`
   const grad = (k: string, c: readonly string[]): string => `<radialGradient id="${id}-${k}" cx="50%" cy="100%" r="100%">${stops(c)}</radialGradient>`
   const defs =
     `<defs>${grad('o', pal.outer)}${grad('i', pal.inner)}` +
     `<radialGradient id="${id}-g"><stop offset="0" stop-color="${pal.glow}" stop-opacity=".32"/><stop offset="1" stop-color="${pal.glow}" stop-opacity="0"/></radialGradient></defs>`
 
-  const glowOp = ramp(open, 0.3, 1)
+  const glowOp = fill === 'gradient' ? ramp(open, 0.3, 1) : 0
   const glow = glowOp > 0 ? `<circle r="${n(g.glowR)}" fill="url(#${id}-g)" opacity="${n(glowOp)}"/>` : ''
 
   const calyx = easeOut(ph.calyx)
   const sepals = calyx > 0
-    ? g.sepals.map((s) => `<path d="${s.d}" fill="${pal.sepal}" stroke="#4fa6ba" stroke-opacity=".5" stroke-width=".6" transform="rotate(${n(s.angle * (0.35 + 0.65 * open))}) scale(${n(calyx)})"/>`).join('')
+    ? g.sepals.map((s) => `<path d="${s.d}" fill="${pal.sepal}" stroke="#4fa6ba" stroke-opacity=".5" stroke-width="${sw(0.6)}" transform="rotate(${n(s.angle * (0.35 + 0.65 * open))}) scale(${n(calyx)})"/>`).join('')
     : ''
 
   const petals = g.petals.map((p) => {
@@ -73,11 +83,12 @@ export function renderFlower(geometry: FlowerGeometry, progress: number, options
     const scale = swell * bud + (1 - swell) * grow
     if (scale < 1e-4) return ''
     const vein = ramp(grow, 0.7, 1)
+    const edge = wobble(p.d, wob, 'o')
     return (
       `<g transform="rotate(${n(p.angle * (0.12 + 0.88 * grow))}) scale(${n(scale)})">` +
-      (bud > 0.001 ? `<path d="${p.d}" fill="url(#${id}-${p.layer ? 'i' : 'o'})" opacity="${n(bud)}"/>` : '') +
-      `<path d="${p.d}" fill="none" stroke="${pal.edge}" stroke-width=".9" stroke-linejoin="round" ${dash(p.d, 1 - ramp(grow, 0, 0.85))}/>` +
-      (vein > 0.001 ? `<path d="${p.veins}" fill="none" stroke="${pal.vein}" stroke-opacity=".5" stroke-width=".8" stroke-linecap="round" opacity="${n(vein)}"/>` : '') +
+      (bud > 0.001 && fill !== 'none' ? `<path d="${wobble(p.d, wob, 'f')}" fill="${fill === 'flat' ? (p.layer ? pal.inner : pal.outer)[1] : `url(#${id}-${p.layer ? 'i' : 'o'})`}" opacity="${n(bud)}"/>` : '') +
+      `<path d="${edge}" fill="none" stroke="${ink ? pal.outer[0] : pal.edge}" stroke-width="${sw(ink ? 1.3 : 0.9)}" stroke-linejoin="round" ${dash(edge, 1 - ramp(grow, 0, 0.85))}/>` +
+      (vein > 0.001 ? `<path d="${wobble(p.veins, wob, 'v')}" fill="none" stroke="${pal.vein}" stroke-opacity=".5" stroke-width="${sw(0.8)}" stroke-linecap="round" opacity="${n(vein)}"/>` : '') +
       '</g>'
     )
   }).join('')
@@ -91,7 +102,7 @@ export function renderFlower(geometry: FlowerGeometry, progress: number, options
   const pollen = ph.pollen
   const stamens = g.stamens.map((st) => {
     const out: string[] = []
-    if (ph.stamen > 0.001) out.push(`<path d="${st.filament}" fill="none" stroke="${pal.filament}" stroke-width="1.1" stroke-linecap="round" ${dash(st.filament, 1 - ph.stamen)}/>`)
+    if (ph.stamen > 0.001) out.push(`<path d="${st.filament}" fill="none" stroke="${pal.filament}" stroke-width="${sw(1.1)}" stroke-linecap="round" ${dash(st.filament, 1 - ph.stamen)}/>`)
     if (pollen > 0) {
       out.push(`<circle cx="${st.ax}" cy="${st.ay}" r="${st.r}" fill="${pal.anther}" opacity="${n(pollen)}" transform="translate(${st.ax} ${st.ay}) scale(${n(easeOut(pollen))}) translate(${-st.ax} ${-st.ay})"/>`)
       const dy = n((1 - pollen) * -4)

@@ -1,7 +1,7 @@
 import { FLOWER_SPECIES } from './garden/flowers.js'
 import type { PetalShapeSpec, Species } from './garden/types.js'
 
-export type StyleName = 'botanical' | 'meadow' | 'thorny'
+export type StyleName = 'botanical' | 'meadow' | 'thorny' | 'ink' | 'sketch' | 'flat'
 export type SpikeKind = 'none' | 'thorns' | 'prickles' | 'barbs'
 
 /** Overrides on every flower's petals; omitted fields keep each species' own value. */
@@ -33,6 +33,17 @@ export interface LeafStyle {
   size?: number
 }
 
+export interface DrawStyle {
+  /** 'gradient' (default), 'flat' (one solid colour per part) or 'none' (line art; always outlined). */
+  fill?: 'gradient' | 'flat' | 'none'
+  /** A dark outline around petals and leaves. Default false. */
+  outline?: boolean
+  /** Multiplier on every line width, 0.5 to 3. Default 1. */
+  line?: number
+  /** Hand-drawn jitter, 0 to 1. Default 0. */
+  wobble?: number
+}
+
 export interface SproutStyle {
   /** Start from this preset; default 'botanical'. Your other fields override it. */
   preset?: StyleName
@@ -42,6 +53,7 @@ export interface SproutStyle {
   vines?: VineStyle
   /** 'none' removes every leaf. */
   leaves?: 'none' | LeafStyle
+  draw?: DrawStyle
 }
 
 /** The presets as plain data, to inspect or spread into your own style. */
@@ -49,6 +61,9 @@ export const SPROUT_STYLES: Record<StyleName, SproutStyle> = {
   botanical: {},
   meadow: { flowers: ['forgetmenot', 'daisy', 'cornflower'] },
   thorny: { flowers: 'none', vines: { spikes: 'barbs', width: 1.3 }, leaves: { size: 0.8 } },
+  ink: { draw: { fill: 'none', outline: true, line: 1.2 } },
+  sketch: { draw: { fill: 'flat', outline: true, wobble: 0.8 } },
+  flat: { draw: { fill: 'flat' } },
 }
 
 /** What the garden generator needs; `species` is undefined for the default list. */
@@ -59,11 +74,13 @@ export interface ResolvedStyle {
   /** Render-level; undefined when everything is at its default. */
   vines?: { spikes: Exclude<SpikeKind, 'none'> | 'none'; spikeDensity: number; width: number }
   leaves?: 'none' | { size: number }
+  draw?: { fill: 'gradient' | 'flat' | 'none'; outline: boolean; line: number; wobble: number }
 }
 
 const ALL = Object.keys(FLOWER_SPECIES) as Species[]
 const names = Object.keys(SPROUT_STYLES).join(', ')
 
+const FILLS = ['gradient', 'flat', 'none']
 const SPIKES: SpikeKind[] = ['none', 'thorns', 'prickles', 'barbs']
 
 function rangeOf(name: string, v: number, lo: number, hi: number): void {
@@ -102,6 +119,12 @@ export function resolveStyle(style?: StyleName | SproutStyle): ResolvedStyle {
   if (leafGiven !== undefined && leafGiven !== 'none' && (typeof leafGiven !== 'object' || leafGiven === null)) throw new RangeError("style.leaves must be 'none' or { size }")
   if (typeof leafGiven === 'object' && leafGiven.size !== undefined) rangeOf('leaves.size', leafGiven.size, 0.3, 1.3)
   const leafSize = typeof leafGiven === 'object' ? leafGiven.size ?? 1 : 1
+  const dg = { ...preset.draw, ...given.draw }
+  if (dg.fill !== undefined && !FILLS.includes(dg.fill)) throw new RangeError(`style.draw.fill must be one of ${FILLS.join(', ')}, got ${String(dg.fill)}`)
+  if (dg.outline !== undefined && typeof dg.outline !== 'boolean') throw new RangeError('style.draw.outline must be true or false')
+  if (dg.line !== undefined) rangeOf('draw.line', dg.line, 0.5, 3)
+  if (dg.wobble !== undefined) rangeOf('draw.wobble', dg.wobble, 0, 1)
+  const draw = { fill: dg.fill ?? 'gradient', outline: dg.outline ?? false, line: dg.line ?? 1, wobble: dg.wobble ?? 0 }
   const list = Array.isArray(flowers) ? [...new Set(flowers)] : undefined
   const isDefault = list && list.length === ALL.length
   return {
@@ -110,5 +133,6 @@ export function resolveStyle(style?: StyleName | SproutStyle): ResolvedStyle {
     ...(Object.keys(petals).length ? { shape: petals } : {}),
     ...(vines.spikes !== 'none' || vines.spikeDensity !== 1 || vines.width !== 1 ? { vines } : {}),
     ...(leafGiven === 'none' ? { leaves: 'none' as const } : leafSize !== 1 ? { leaves: { size: leafSize } } : {}),
+    ...(draw.fill !== 'gradient' || draw.outline || draw.line !== 1 || draw.wobble !== 0 ? { draw } : {}),
   }
 }
