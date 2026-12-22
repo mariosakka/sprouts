@@ -112,6 +112,14 @@ Use the object as the `colors` prop or input (see each package), or under `"colo
 | --- | --- | --- |
 | <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/style-meadow.png" alt="Meadow preset" width="220"> | <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/style-no-flowers.png" alt="Vines and leaves only" width="220"> | <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/style-petals.png" alt="Narrow pointed daisies" width="220"> |
 
+### Art styles
+
+| `'ink'` | `'sketch'` | `'flat'` |
+| --- | --- | --- |
+| <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/style-ink.png" alt="Ink" width="220"> | <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/style-sketch.png" alt="Sketch" width="220"> | <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/style-flat.png" alt="Flat" width="220"> |
+
+Only the drawing changes, never the layout.
+
 ### Spikes
 
 | `spikes: 'thorns'` | `spikes: 'prickles'` | `spikes: 'barbs'` |

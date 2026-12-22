@@ -40,6 +40,7 @@ await still('style-no-flowers.png', 'small', { seed: 'fern', density: 3, style: 
 await still('style-petals.png', 'small', { seed: 'fern', density: 3, style: { flowers: ['daisy'], petals: { count: 9, sharp: 1, width: 0.6 } } })
 
 for (const kind of ['thorns', 'prickles', 'barbs'] as const) await still(`style-${kind}.png`, 'small', { seed: 'fern', density: 3, style: { flowers: 'none', vines: { spikes: kind } } })
+for (const name of ['ink', 'sketch', 'flat'] as const) await still(`style-${name}.png`, 'small', { seed: 'fern', density: 3, style: name })
 await still('style-thorny.png', 'small', { seed: 'fern', density: 3, style: 'thorny' })
 
 await still('aura-off.png', 'small', { seed: 'fern', density: 3, glow: true, aura: false }, { lightPhase: 0.33 })

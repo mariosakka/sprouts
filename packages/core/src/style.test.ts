@@ -198,3 +198,40 @@ describe('vine and leaf style', () => {
     expect(filled(t)).toBeGreaterThan(0)
   })
 })
+
+describe('draw style', () => {
+  const o = { seed: 'about', width: 320, height: 200, variant: 'burst' as const, density: 3 as const }
+  const count = (svg: string, what: string): number => svg.split(what).length - 1
+  test('defaults resolve to nothing and values are checked', () => {
+    expect(resolveStyle({ draw: { fill: 'gradient', outline: false, line: 1, wobble: 0 } })).toEqual({ noPlants: false })
+    expect(resolveStyle('ink').draw).toEqual({ fill: 'none', outline: true, line: 1.2, wobble: 0 })
+    for (const draw of [{ fill: 'paint' }, { outline: 1 }, { line: 0.4 }, { line: 3.1 }, { wobble: -0.1 }, { wobble: 1.1 }]) {
+      expect(() => resolveStyle({ draw } as never)).toThrow(RangeError)
+    }
+  })
+  test('the layout never changes with the art style', () => {
+    const base = layoutSprouts(o)
+    for (const style of ['ink', 'sketch', 'flat'] as const) expect(layoutSprouts({ ...o, ...resolveStyle(style) })).toEqual(base)
+  })
+  test('each preset draws differently, repeatably, and finite', () => {
+    const svgs = ['botanical', 'ink', 'sketch', 'flat'].map((style) => renderSproutsSvg({ ...o, style: style as never }))
+    expect(new Set(svgs).size).toBe(4)
+    for (const svg of svgs) expect(svg).not.toMatch(/NaN|Infinity/)
+    expect(renderSproutsSvg({ ...o, style: 'sketch' })).toBe(svgs[2])
+  })
+  test('flat has no gradients on petals, ink has no fills, wobble moves paths', () => {
+    const flat = renderSproutsSvg({ ...o, style: 'flat', glow: true })
+    expect(count(flat, 'url(#')).toBe(0)
+    const ink = renderSproutsSvg({ ...o, style: 'ink' })
+    expect(count(ink, 'url(#')).toBe(0)
+    const still = renderSproutsSvg({ ...o, style: { draw: { wobble: 0 } } })
+    expect(renderSproutsSvg({ ...o, style: { draw: { wobble: 0.8 } } })).not.toBe(still)
+    expect(still).toBe(renderSproutsSvg(o))
+  })
+  test('line scales stroke widths', () => {
+    const w = renderSproutsSvg({ ...o, style: { flowers: 'none', draw: { line: 2 } } })
+    const d = renderSproutsSvg({ ...o, style: { flowers: 'none' } })
+    const first = Number(/stroke-width="([\d.]+)"/.exec(d)?.[1])
+    expect(count(w, `stroke-width="${first * 2}"`)).toBeGreaterThan(0)
+  })
+})
