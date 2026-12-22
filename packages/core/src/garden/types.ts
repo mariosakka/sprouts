@@ -238,3 +238,14 @@ export interface SproutLayout {
   /** ms until everything is grown. */
   total: number
 }
+
+/** Petal-shape overrides applied on top of each species' own preset (see `SproutStyle.petals`). */
+export interface PetalShapeSpec {
+  count?: number
+  layers?: number
+  /** Multiplier on the species petal width. */
+  width?: number
+  sharp?: number
+  skew?: number
+  spread?: number
+}
