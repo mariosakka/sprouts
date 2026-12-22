@@ -52,23 +52,26 @@ export function renderSproutsFrame(options: SproutsFrameOptions): string {
   const lit = (end: number): boolean => Boolean(options.glow) && t >= end
   const W = width + 2 * reach
   const H = height + 2 * reach
+  // Back to front: vines, their light, leaves, then each plant (its stem, the light on it, its leaves, its flower),
+  // so a light pulse never covers a leaf or a petal.
   let art = ''
-  let light = ''
+  let vineLight = ''
   for (const v of layout.vines) {
     const drawn = vineDrawn(v, t)
     art += renderVine(v, drawn, theme)
     const end = v.delay + v.duration
-    if (lit(end)) light += pulse(v.path.d, v.path.total, lightAt(end), theme, aura)
+    if (lit(end)) vineLight += pulse(v.path.d, v.path.total, lightAt(end), theme, aura)
   }
+  art += vineLight
   for (const l of layout.leaves) art += renderLeaf(l, easeOut(itemProgress(l, t)), UID, theme)
   layout.plants.forEach((p, pi) => {
     const lp = itemProgress(p, t)
     const grown = growPlant(p.spec)
     const geometry = { ...grown, nodes: grown.nodes.map((n) => ({ ...n, flower: { ...n.flower, palette: repaint(n.flower.palette, theme, pi) } })) }
-    art += renderPlant(geometry, lp, { uid: `${UID}-p${pi}`, idle: lp >= 1, swayTime: phase * SWAY_SECONDS, theme })
     const end = p.delay + p.duration
-    if (lit(end)) for (const n of grown.nodes) light += pulse(n.stem.d, n.stem.total, lightAt(end), theme, aura)
+    const lights = grown.nodes.map((n) => (lit(end) ? pulse(n.stem.d, n.stem.total, lightAt(end), theme, aura) : ''))
+    art += renderPlant(geometry, lp, { uid: `${UID}-p${pi}`, idle: lp >= 1, swayTime: phase * SWAY_SECONDS, theme, lights })
   })
   const defs = leafDefs(UID, theme)
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="${-reach} ${-reach} ${W} ${H}">${defs}<g>${art}</g><g>${light}</g></svg>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="${-reach} ${-reach} ${W} ${H}">${defs}<g>${art}</g></svg>`
 }

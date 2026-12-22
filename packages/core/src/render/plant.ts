@@ -36,11 +36,11 @@ export function renderLeaf(leaf: SproutLeaf, grown: number, uid: string, theme: 
   return `<g transform="translate(${num(leaf.x)} ${num(leaf.y)}) rotate(${num(leaf.rotate)})">${leafDefs(uid, theme)}${leafBody(uid, leaf.size * grown, 1.2, 1.4, theme)}</g>`
 }
 
-export interface PlantRenderOptions { uid: string; idle?: boolean; swayTime?: number; theme?: Theme }
+export interface PlantRenderOptions { uid: string; idle?: boolean; swayTime?: number; theme?: Theme; /** Light pulse markup per node, drawn on the stem and under the leaves and flower. */ lights?: string[] }
 
 /** A grown plant (stems, leaves, flowers, branches) at plant progress 0..1. Uses renderFlower for each flower. */
 export function renderPlant(geometry: PlantGeometry, progress: number, options: PlantRenderOptions): string {
-  const { uid, idle = false, swayTime = 0, theme = DEFAULT } = options
+  const { uid, idle = false, swayTime = 0, theme = DEFAULT, lights = [] } = options
   const nodes = geometry.nodes.map((n, i) => {
     const lp = n.start >= 1 ? 0 : clamp01((clamp01(progress) - n.start) / (1 - n.start))
     const ph = phase(lp)
@@ -50,7 +50,7 @@ export function renderPlant(geometry: PlantGeometry, progress: number, options: 
     }).join('')
     const flower = renderFlower(n.flower, lp, { uid: `${uid}-n${i}`, idle: idle && lp >= 1, swayTime })
     const at = n.at
-    return `<g>${stroke(n.stem.d, n.stem.total, ph.stem, 2.2, theme.stem)}${leaves}`
+    return `<g>${stroke(n.stem.d, n.stem.total, ph.stem, 2.2, theme.stem)}${lights[i] ?? ''}${leaves}`
       + `<g transform="translate(${num(at.x)} ${num(at.y)}) rotate(${num(at.rotate)}) scale(${num(at.scale)})">${flower}</g></g>`
   }).join('')
   return `<g>${leafDefs(uid, theme)}${nodes}</g>`
