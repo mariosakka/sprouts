@@ -1,0 +1,22 @@
+import { createHash } from 'node:crypto'
+import { describe, expect, test } from 'vitest'
+import { renderSproutsSvg, type Density, type Variant } from './index.js'
+
+const sha = (s: string): string => createHash('sha1').update(s).digest('hex')
+
+// Hashes of the output before styles existed: a style that is not given must never change the picture.
+const PINNED: [string, Variant, Density, string][] = [
+  ['about', 'corners', 2, 'e3b0e34e3f985d7760e782415c7be58a60c0e935'],
+  ['hero', 'burst', 3, 'fe58e0e3faaed8171cd49b67f492b8f0fe2e1146'],
+  ['fern', 'wrap', 1, 'a1142ec73c6d739ed188af8f8658d86c51dfda0b'],
+  ['lost', 'hang', 2, '75277ef15bf675c42d00f714e7b7c5eab09654dc'],
+  ['dash', 'climb', 2, '6c4dd3bccb719179e6ed557112ace9dd1a1761be'],
+  ['login', 'edge', 2, '9b11d65327322e9de795f465e143bb918e3ce4d4'],
+]
+const frame = (seed: string, variant: Variant, density: Density) => ({ seed, width: 320, height: 200, variant, density, glow: true, progress: 0.7, phase: 0.2 })
+
+describe('defaults', () => {
+  test.each(PINNED)('%s %s %i is unchanged', (seed, variant, density, hash) => {
+    expect(sha(renderSproutsSvg(frame(seed, variant, density)))).toBe(hash)
+  })
+})
