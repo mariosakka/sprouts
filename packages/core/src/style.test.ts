@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { describe, expect, test } from 'vitest'
 import { renderSproutsSvg, type Density, type Variant } from './index.js'
+import { resolveStyle } from './style.js'
 
 const sha = (s: string): string => createHash('sha1').update(s).digest('hex')
 
@@ -18,5 +19,38 @@ const frame = (seed: string, variant: Variant, density: Density) => ({ seed, wid
 describe('defaults', () => {
   test.each(PINNED)('%s %s %i is unchanged', (seed, variant, density, hash) => {
     expect(sha(renderSproutsSvg(frame(seed, variant, density)))).toBe(hash)
+  })
+})
+
+describe('resolveStyle', () => {
+  test('no style, botanical and {} are the default', () => {
+    expect(resolveStyle()).toEqual({ noPlants: false })
+    expect(resolveStyle('botanical')).toEqual({ noPlants: false })
+    expect(resolveStyle({})).toEqual({ noPlants: false })
+  })
+  test('presets, overrides and merging', () => {
+    expect(resolveStyle('meadow').species).toEqual(['forgetmenot', 'daisy', 'cornflower'])
+    expect(resolveStyle({ preset: 'meadow', flowers: ['bloom'] }).species).toEqual(['bloom'])
+    expect(resolveStyle({ flowers: 'none' }).noPlants).toBe(true)
+    expect(resolveStyle({ petals: { count: 8 } }).shape).toEqual({ count: 8 })
+    expect(resolveStyle({ flowers: ['bloom', 'cornflower', 'daisy', 'forgetmenot', 'bell'] }).species).toBeUndefined()
+  })
+  test.each([
+    ['none as a preset', 'none'],
+    ['unknown preset', 'nope'],
+    ['empty flower list', { flowers: [] }],
+    ['unknown species', { flowers: ['rose'] }],
+    ['petal count 0', { petals: { count: 0 } }],
+    ['petal count 41', { petals: { count: 41 } }],
+    ['four layers', { petals: { layers: 4 } }],
+    ['sharp above 1', { petals: { sharp: 1.2 } }],
+    ['negative skew', { petals: { skew: -0.1 } }],
+    ['zero width', { petals: { width: 0 } }],
+    ['spread 10', { petals: { spread: 10 } }],
+  ])('rejects %s', (_name, style) => {
+    expect(() => resolveStyle(style as never)).toThrow(RangeError)
+  })
+  test('an empty list points to flowers: none', () => {
+    expect(() => resolveStyle({ flowers: [] })).toThrow(/'none'/)
   })
 })
