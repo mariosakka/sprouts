@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.12.0](https://github.com/mariosakka/sprouts/compare/v0.11.0...v0.12.0) (2026-12-22)
+
+
+### Features
+
+* style in the Vue, React and Angular components, the renderer docs and the site ([f0fe8c7](https://github.com/mariosakka/sprouts/commit/f0fe8c79b2e246b5dfe207e317145ffb9fc165b0))
+
 ## [0.11.0](https://github.com/mariosakka/sprouts/compare/v0.10.1...v0.11.0) (2026-12-22)
 
 
