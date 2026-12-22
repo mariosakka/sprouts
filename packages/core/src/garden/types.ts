@@ -179,7 +179,7 @@ export interface PlantGeometry {
 }
 
 /** Arrangement of a `Sprouts` overlay; `auto` picks one from the seed. */
-export type SproutVariant = 'corners' | 'edge' | 'wrap' | 'hang' | 'climb' | 'burst'
+export type SproutVariant = 'corners' | 'edge' | 'wrap' | 'hang' | 'climb' | 'burst' | 'frame' | 'top' | 'bottom' | 'sides'
 /** 1 = about 3-4 flowers, 2 = about 6-9, 3 = about 10-14 per parent. */
 export type SproutDensity = 1 | 2 | 3
 

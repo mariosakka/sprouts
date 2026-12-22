@@ -8,7 +8,10 @@ import { mulberry32 } from './rng.js'
 import { clamp01 } from './timeline.js'
 import type { Anchor, Cubic, PathModel, PlantSpec, Pt, Species, SproutDensity, SproutLayout, SproutLayoutOptions, SproutLeaf, SproutPlant, SproutVariant, SproutVine } from './types.js'
 
-export const SPROUT_VARIANTS: readonly SproutVariant[] = ['corners', 'edge', 'wrap', 'hang', 'climb', 'burst']
+/** What `auto` picks from: the first six layouts. New layouts are appended to SPROUT_VARIANTS only, so a seed keeps its `auto` layout. */
+const AUTO_VARIANTS: readonly SproutVariant[] = ['corners', 'edge', 'wrap', 'hang', 'climb', 'burst']
+/** Every layout. */
+export const SPROUT_VARIANTS: readonly SproutVariant[] = [...AUTO_VARIANTS, 'frame', 'top', 'bottom', 'sides']
 /** Open flowers per parent for each density (inclusive range). */
 export const SPROUT_FLOWERS: Record<SproutDensity, readonly [number, number]> = { 1: [3, 4], 2: [6, 9], 3: [10, 14] }
 /** Max px any art may reach inside the parent box (along its border only). */
@@ -29,7 +32,7 @@ export function seedNumber(seed: string | number): number {
 /** The variant `auto` resolves to. Consecutive numeric seeds always differ, so neighbouring cards differ. */
 export function pickVariant(seed: string | number): SproutVariant {
   const n = typeof seed === 'number' ? Math.floor(seed) : seedNumber(seed)
-  return SPROUT_VARIANTS[((n % SPROUT_VARIANTS.length) + SPROUT_VARIANTS.length) % SPROUT_VARIANTS.length] ?? 'corners'
+  return AUTO_VARIANTS[((n % AUTO_VARIANTS.length) + AUTO_VARIANTS.length) % AUTO_VARIANTS.length] ?? 'corners'
 }
 
 /** Drawn fraction of a vine at `t` ms after the trigger (ease-out). */
@@ -248,6 +251,38 @@ export function layoutSprouts(opts: SproutLayoutOptions): SproutLayout {
       const down = per.arc / 2 + side * Math.min(0.9, 0.25 + 0.15 * density + rnd() * 0.15)
       const ph = rnd() * Math.PI * 2
       programs.push({ u: (t) => cu + s * down * t, h: (t) => k * (4.5 + 1.5 * Math.sin(2 * Math.PI * t + ph)) + (top - 4.5 * k - 1.5 * k * Math.sin(ph)) * (1 - t) ** 2, curl: true })
+    }
+  } else if (variant === 'frame' || variant === 'top' || variant === 'bottom' || variant === 'sides') {
+    // A wavy vine along `span` of edge `e`, in a random direction; returns the program index so branches can hang off it.
+    const along = (e: number, frac: number): [number, number] => {
+      const [us, len] = per.edge(e)
+      const span = len * frac
+      const off = rnd() * (len - span)
+      return rnd() < 0.5 ? [us + off, us + off + span] : [us + off + span, us + off]
+    }
+    const wave = (u0: number, u1: number): number => {
+      const waves = 1 + Math.floor(Math.abs(u1 - u0) / (170 * k))
+      const ph = rnd() * Math.PI * 2
+      const amp = between(2.5, 4.5)
+      programs.push({ u: (t) => u0 + (u1 - u0) * t, h: (t) => k * (1.2 + Math.min(1, 5 * t) * (amp + 0.5 + amp * Math.sin(2 * Math.PI * waves * t + ph))), curl: rnd() < 0.5 })
+      return programs.length - 1
+    }
+    if (variant === 'frame') {
+      // Vines that follow the whole border, each taking a share of it, so the box is framed on every side.
+      const n = density + 1
+      const off = rnd() * per.P
+      for (let i = 0; i < n; i++) {
+        const u0 = off + (per.P * i) / n
+        addBranches(wave(u0, u0 + (per.P / n) * 0.94), density, true)
+      }
+    } else if (variant === 'sides') {
+      for (const e of [3, 1]) {
+        const [a, b] = along(e, Math.min(0.92, 0.5 + 0.1 * density + rnd() * 0.15))
+        addBranches(wave(a, b), density + 1)
+      }
+    } else {
+      const [a, b] = along(variant === 'top' ? 0 : 2, Math.min(0.95, 0.55 + 0.12 * density + rnd() * 0.1))
+      addBranches(wave(a, b), density + 1)
     }
   } else {
     const n = 2 + density + Math.round(clamp01((2 * (w + hgt) - 400) / 1200) * 2)

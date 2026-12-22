@@ -10,7 +10,7 @@
 
 **[Try it live: playground and examples →](https://mariosakka.github.io/sprouts/)**
 
-- **Six layouts:** `corners`, `edge`, `wrap`, `hang`, `climb` and `burst`, or `auto` to pick one from the seed.
+- **Ten layouts:** `corners`, `edge`, `wrap`, `hang`, `climb`, `burst`, `frame`, `top`, `bottom` and `sides`, or `auto` to pick one of the first six from the seed.
 - **Deterministic:** the same `seed` always draws the same garden, on every render, framework and build.
 - **Light:** with `glow`, a light travels along each sprout as soon as it has grown, with an optional `aura`.
 - **Themeable:** repaint the vines, leaves, flowers and light with `colors`, and change what grows with `style`.
@@ -43,13 +43,13 @@ The SVG is `width + 2 * reach` by `height + 2 * reach`, so place it offset by `-
 | --- | --- | --- | --- |
 | `seed` | `string \| number` | required | Same seed, same output |
 | `width`, `height` | `number` | required | Size of the box the sprouts surround |
-| `variant` | `'corners' \| 'edge' \| 'wrap' \| 'hang' \| 'climb' \| 'burst' \| 'auto'` | `'auto'` | Where the vines grow from; `auto` picks one from the seed |
+| `variant` | `'corners' \| 'edge' \| 'wrap' \| 'hang' \| 'climb' \| 'burst' \| 'frame' \| 'top' \| 'bottom' \| 'sides' \| 'auto'` | `'auto'` | Where the vines grow from; `auto` picks one from the seed |
 | `density` | `1 \| 2 \| 3` | `2` | About 3-4, 6-9 or 10-14 flowers |
 | `reach` | `number` | `56` | How far the vines extend past the box, in px (min 12) |
 | `glow` | `boolean` | `false` | Each sprout's light starts as soon as that sprout has grown and keeps travelling along its stems; the flowers sway |
 | `aura` | `boolean` | `true` | The soft halo around the travelling light. `false` keeps only the thin bright line |
 | `lightSpeed` | `number` | `1` | How fast the light travels, 0.25 to 4 times the normal speed (needs `glow`). It also runs from a vine into the stems and branches of its plants. Invalid values throw a `RangeError` |
-| `style` | `'botanical' \| 'meadow' \| 'thorny' \| 'ink' \| 'sketch' \| 'flat' \| { preset?, flowers?, petals?, vines?, leaves?, draw? }` | `'botanical'` | A preset or your own settings: which `flowers` grow (`'none'` for vines and leaves only, or a list of species) the `petals` shape, spikes on the `vines`, the `leaves` and the art style `draw` ([Styles](#styles)). Invalid values throw a `RangeError` |
+| `style` | `'botanical' \| 'meadow' \| 'thorny' \| 'ink' \| 'sketch' \| 'flat' \| 'autumn' \| 'night' \| 'pastel' \| 'lush' \| 'delicate' \| 'woodcut' \| { preset?, flowers?, petals?, vines?, leaves?, draw? }` | `'botanical'` | A preset or your own settings: which `flowers` grow (`'none'` for vines and leaves only, or a list of species) the `petals` shape, spikes on the `vines`, the `leaves` and the art style `draw` ([Styles](#styles)). Invalid values throw a `RangeError` |
 | `colors` | `{ vine?, leaf?, flowers?, glow? }` | teal, blue and gold | Repaint with `#rgb`/`#rrggbb`; `flowers` takes one colour or a list. Invalid values throw a `RangeError` |
 
 `renderSproutsSvg` also takes the frame position:
@@ -136,6 +136,7 @@ renderSproutsSvg({ seed: 'fern', width: 240, height: 150, style: { flowers: ['da
 - `'thorny'` is vines with barbs and no flowers: `{ flowers: 'none', vines: { spikes: 'barbs', width: 1.3 }, leaves: { size: 0.8 } }`.
 - `draw`: `fill` (`'gradient'`, `'flat'` or `'none'` for line art), `outline` (a dark outline on petals and leaves), `line` (a multiplier on every line width, 0.5 to 3) and `wobble` (hand-drawn jitter, 0 to 1). `fill: 'none'` is always outlined.
 - `'ink'` is outlined line art, `'sketch'` is flat colour with a wobbly outline, `'flat'` is solid colour with no gradients or glow.
+- `'autumn'`, `'night'` and `'pastel'` set colours (your `colors` option still wins, field by field); `'lush'`, `'delicate'` and `'woodcut'` change vine, leaf, petal and line weights.
 - `SPROUT_STYLES` holds the presets as plain data, so you can inspect or spread them. The same seed keeps its vines whatever the style.
 
 ### Art styles
@@ -150,6 +151,16 @@ renderSproutsSvg({ seed: 'fern', width: 240, height: 150, style: { preset: 'flat
 | <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/style-ink.png" alt="Ink" width="220"> | <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/style-sketch.png" alt="Sketch" width="220"> | <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/style-flat.png" alt="Flat" width="220"> |
 
 Art styles only change how things are drawn: the layout is the same as the default for a seed.
+
+### More looks
+
+| `autumn` | `night` | `pastel` |
+| --- | --- | --- |
+| <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/style-autumn.png" alt="autumn" width="220"> | <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/style-night.png" alt="night" width="220"> | <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/style-pastel.png" alt="pastel" width="220"> |
+
+| `lush` | `delicate` | `woodcut` |
+| --- | --- | --- |
+| <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/style-lush.png" alt="lush" width="220"> | <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/style-delicate.png" alt="delicate" width="220"> | <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/style-woodcut.png" alt="woodcut" width="220"> |
 
 ### Spikes
 

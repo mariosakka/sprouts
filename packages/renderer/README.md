@@ -66,7 +66,7 @@ Each asset needs `output`, `format`, `width`, `height` and `seed`.
 | `output` | `string` | required | File to write (CLI only) |
 | `format` | `'gif' \| 'webp'` | required | File type |
 | `fps` | `number` | `20` | Frames per second |
-| `variant` | `'corners' \| 'edge' \| 'wrap' \| 'hang' \| 'climb' \| 'burst' \| 'auto'` | `'auto'` | Where the vines grow from; `auto` picks one from the seed |
+| `variant` | `'corners' \| 'edge' \| 'wrap' \| 'hang' \| 'climb' \| 'burst' \| 'frame' \| 'top' \| 'bottom' \| 'sides' \| 'auto'` | `'auto'` | Where the vines grow from; `auto` picks one from the seed |
 | `density` | `1 \| 2 \| 3` | `2` | About 3-4, 6-9 or 10-14 flowers |
 | `reach` | `number` | `56` | How far the vines extend past the box, in px (min 12) |
 | `glow` | `boolean` | `false` | Each sprout's light starts as soon as that sprout has grown and keeps travelling along its stems; the flowers sway |

@@ -10,7 +10,7 @@
 
 **[Try it live: playground and examples →](https://mariosakka.github.io/sprouts/)**
 
-- **Six layouts:** `corners`, `edge`, `wrap`, `hang`, `climb` and `burst`, or `auto` to pick one from the seed.
+- **Ten layouts:** `corners`, `edge`, `wrap`, `hang`, `climb`, `burst`, `frame`, `top`, `bottom` and `sides`, or `auto` to pick one of the first six from the seed.
 - **Deterministic:** the same `seed` always draws the same garden, on every render, framework and build.
 - **Light:** with `glow`, a light travels along each sprout as soon as it has grown, with an optional `aura`.
 - **Themeable:** repaint the vines, leaves, flowers and light with `colors`.
@@ -51,14 +51,14 @@ It is `aria-hidden`; it does not read `prefers-reduced-motion` for you (see [Red
 | Input | Type | Default | What it does |
 | --- | --- | --- | --- |
 | `seed` | `string \| number` | `1` | Same seed, same sprouts |
-| `variant` | `'corners' \| 'edge' \| 'wrap' \| 'hang' \| 'climb' \| 'burst' \| 'auto'` | `'auto'` | Where the vines grow from; `auto` picks one from the seed |
+| `variant` | `'corners' \| 'edge' \| 'wrap' \| 'hang' \| 'climb' \| 'burst' \| 'frame' \| 'top' \| 'bottom' \| 'sides' \| 'auto'` | `'auto'` | Where the vines grow from; `auto` picks one from the seed |
 | `density` | `1 \| 2 \| 3` | `2` | About 3-4, 6-9 or 10-14 flowers |
 | `reach` | `number` | `56` | How far the vines extend past the parent, in px (min 12) |
 | `glow` | `boolean` | `false` | Each sprout's light starts as soon as that sprout has grown and keeps travelling along its stems; the flowers sway. With `static` it is one still frame |
 | `aura` | `boolean` | `true` | The soft halo around the travelling light. `false` keeps only the thin bright line |
 | `lightSpeed` | `number` | `1` | How fast the light travels, 0.25 to 4 times the normal speed (needs `glow`). It also runs from a vine into the stems and branches of its plants. Invalid values throw a `RangeError` |
 | `colors` | `{ vine?, leaf?, flowers?, glow? }` | teal, blue and gold | Repaint with `#rgb`/`#rrggbb`; `flowers` takes one colour or a list. Invalid values throw a `RangeError` |
-| `sproutStyle` | `StyleName \| SproutStyle` | `'botanical'` | A preset (`'meadow'`, `'thorny'`, `'ink'`, `'sketch'`, `'flat'`) or your own settings: flowers, petals, spikes, leaves and art style. See [Styles](https://github.com/mariosakka/sprouts/blob/main/packages/core/README.md#styles) |
+| `sproutStyle` | `StyleName \| SproutStyle` | `'botanical'` | A preset (`'meadow'`, `'thorny'`, `'ink'`, `'sketch'`, `'flat'`, `'autumn'`, `'night'`, `'pastel'`, `'lush'`, `'delicate'`, `'woodcut'`) or your own settings: flowers, petals, spikes, leaves and art style. See [Styles](https://github.com/mariosakka/sprouts/blob/main/packages/core/README.md#styles) |
 | `static` | `boolean` | `false` | Skip the animation and show the final frame |
 
 ## Layouts

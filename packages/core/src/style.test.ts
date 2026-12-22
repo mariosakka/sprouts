@@ -3,7 +3,7 @@ import { describe, expect, test } from 'vitest'
 import { renderSproutsSvg, type Density, type Variant } from './index.js'
 import { growPlant } from './garden/grow.js'
 import { layoutSprouts } from './garden/sproutLayout.js'
-import { resolveStyle } from './style.js'
+import { resolveStyle, SPROUT_STYLES } from './style.js'
 
 const sha = (s: string): string => createHash('sha1').update(s).digest('hex')
 
@@ -233,5 +233,37 @@ describe('draw style', () => {
     const d = renderSproutsSvg({ ...o, style: { flowers: 'none' } })
     const first = Number(/stroke-width="([\d.]+)"/.exec(d)?.[1])
     expect(count(w, `stroke-width="${first * 2}"`)).toBeGreaterThan(0)
+  })
+})
+
+describe('more presets and layouts', () => {
+  const o = { seed: 'about', width: 320, height: 200, variant: 'burst' as const, density: 3 as const }
+  test('every preset resolves, renders finite output, and the colour ones paint', () => {
+    const names = Object.keys(SPROUT_STYLES) as (keyof typeof SPROUT_STYLES)[]
+    expect(names).toEqual(expect.arrayContaining(['autumn', 'night', 'pastel', 'lush', 'delicate', 'woodcut']))
+    const seen = new Set<string>()
+    for (const style of names) {
+      const svg = renderSproutsSvg({ ...o, style })
+      expect(svg).not.toMatch(/NaN|Infinity/)
+      seen.add(svg)
+    }
+    expect(seen.size).toBe(names.length)
+    expect(renderSproutsSvg({ ...o, style: 'autumn' })).toContain('#7a4a2a')
+  })
+  test('your colors win over a preset, field by field', () => {
+    const svg = renderSproutsSvg({ ...o, style: 'autumn', colors: { vine: '#112233' } })
+    expect(svg).toContain('#112233')
+    expect(svg).not.toContain('#7a4a2a')
+    expect(svg).toContain('#b8642a'.slice(0, 4)) // the preset's leaf colour (shaded) is still used
+  })
+  test('colour presets leave the layout alone', () => {
+    for (const style of ['autumn', 'night', 'pastel'] as const) expect(layoutSprouts({ ...o, ...resolveStyle(style) })).toEqual(layoutSprouts(o))
+  })
+  test('the four new layouts draw, differ, and auto still only picks the first six', () => {
+    const svgs = (['frame', 'top', 'bottom', 'sides'] as const).map((variant) => renderSproutsSvg({ ...o, variant }))
+    expect(new Set(svgs).size).toBe(4)
+    for (const svg of svgs) expect(svg).not.toMatch(/NaN|Infinity/)
+    const six = ['corners', 'edge', 'wrap', 'hang', 'climb', 'burst']
+    for (let i = 0; i < 24; i++) expect(six).toContain(layoutSprouts({ ...o, seed: i, variant: 'auto' }).variant)
   })
 })
