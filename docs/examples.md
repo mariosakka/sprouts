@@ -112,7 +112,17 @@ Use the object as the `colors` prop or input (see each package), or under `"colo
 | --- | --- | --- |
 | <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/style-meadow.png" alt="Meadow preset" width="220"> | <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/style-no-flowers.png" alt="Vines and leaves only" width="220"> | <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/style-petals.png" alt="Narrow pointed daisies" width="220"> |
 
-All three use the same seed. Details in the [core README](https://github.com/mariosakka/sprouts/blob/main/packages/core/README.md#styles).
+### Spikes
+
+| `spikes: 'thorns'` | `spikes: 'prickles'` | `spikes: 'barbs'` |
+| --- | --- | --- |
+| <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/style-thorns.png" alt="Thorns" width="220"> | <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/style-prickles.png" alt="Prickles" width="220"> | <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/style-barbs.png" alt="Barbs" width="220"> |
+
+`'thorny'` combines barbs, thicker vines, smaller leaves and no flowers:
+
+<img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/style-thorny.png" alt="The thorny preset" width="260">
+
+Every picture here uses the same seed. Details in the [core README](https://github.com/mariosakka/sprouts/blob/main/packages/core/README.md#styles).
 
 ## Light
 

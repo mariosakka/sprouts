@@ -46,7 +46,7 @@ The SVG is `width + 2 * reach` by `height + 2 * reach`, so place it offset by `-
 | `reach` | `number` | `56` | How far the vines extend past the box, in px (min 12) |
 | `glow` | `boolean` | `false` | Each sprout's light starts as soon as that sprout has grown and keeps travelling along its stems; the flowers sway |
 | `aura` | `boolean` | `true` | The soft halo around the travelling light. `false` keeps only the thin bright line |
-| `style` | `'botanical' \| 'meadow' \| { preset?, flowers?, petals? }` | `'botanical'` | A preset or your own settings: which `flowers` grow (`'none'` for vines and leaves only, or a list of species) and the `petals` shape ([Styles](#styles)). Invalid values throw a `RangeError` |
+| `style` | `'botanical' \| 'meadow' \| 'thorny' \| { preset?, flowers?, petals?, vines?, leaves? }` | `'botanical'` | A preset or your own settings: which `flowers` grow (`'none'` for vines and leaves only, or a list of species) the `petals` shape, spikes on the `vines` and the `leaves` ([Styles](#styles)). Invalid values throw a `RangeError` |
 | `colors` | `{ vine?, leaf?, flowers?, glow? }` | teal, blue and gold | Repaint with `#rgb`/`#rrggbb`; `flowers` takes one colour or a list. Invalid values throw a `RangeError` |
 
 `renderSproutsSvg` also takes the frame position:
@@ -128,7 +128,21 @@ renderSproutsSvg({ seed: 'fern', width: 240, height: 150, style: { flowers: ['da
 
 - `flowers`: `'none'` or a list of `bloom`, `cornflower`, `bell`, `forgetmenot`, `daisy`.
 - `petals`: `count` (1 to 40 per layer), `layers` (1 to 3), `width` (a multiplier, 0.2 to 4), `sharp` and `skew` (0 to 1), `spread` (20 to 360 degrees).
+- `vines`: `spikes` (`'none'`, `'thorns'`, `'prickles'` or `'barbs'`), `spikeDensity` (0.25 to 4) and `width` (a multiplier, 0.5 to 3). Spikes grow with the vine.
+- `leaves`: `'none'` or `{ size }` (a multiplier, 0.3 to 1.3).
+- `'thorny'` is vines with barbs and no flowers: `{ flowers: 'none', vines: { spikes: 'barbs', width: 1.3 }, leaves: { size: 0.8 } }`.
 - `SPROUT_STYLES` holds the presets as plain data, so you can inspect or spread them. The same seed keeps its vines whatever the style.
+
+### Spikes
+
+```ts
+renderSproutsSvg({ seed: 'fern', width: 240, height: 150, style: { flowers: 'none', vines: { spikes: 'barbs' } } })
+renderSproutsSvg({ seed: 'fern', width: 240, height: 150, style: 'thorny' })
+```
+
+| `spikes: 'thorns'` | `spikes: 'prickles'` | `spikes: 'barbs'` |
+| --- | --- | --- |
+| <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/style-thorns.png" alt="Thorns" width="220"> | <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/style-prickles.png" alt="Prickles" width="220"> | <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/style-barbs.png" alt="Barbs" width="220"> |
 
 ## Colours
 
