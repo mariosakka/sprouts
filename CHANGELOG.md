@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.1](https://github.com/mariosakka/sprouts/compare/v0.9.0...v0.9.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* draw the travelling light under leaves and flowers ([e6aabb3](https://github.com/mariosakka/sprouts/commit/e6aabb342b9fc26bebb0868b7dfde08923cb5ba5))
+
 ## [0.9.0](https://github.com/mariosakka/sprouts/compare/v0.8.3...v0.9.0) (2026-12-22)
 
 
