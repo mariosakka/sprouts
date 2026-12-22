@@ -2,12 +2,14 @@ import { layoutSprouts as layout, SPROUT_VARIANTS } from './garden/sproutLayout.
 import type { SproutDensity, SproutLayout, SproutVariant } from './garden/types.js'
 import type { SproutColors } from './render/colors.js'
 import { renderSproutsFrame } from './render/sprouts.js'
+import { resolveStyle, SPROUT_STYLES, type PetalShape, type SproutStyle, type StyleName } from './style.js'
 
 export type { SproutLayout, Species } from './garden/types.js'
 export type Variant = SproutVariant
 export type Density = SproutDensity
 export { SPROUT_VARIANTS }
-export type { SproutColors }
+export type { SproutColors, PetalShape, SproutStyle, StyleName }
+export { SPROUT_STYLES }
 
 export interface SproutsOptions {
   seed: string | number
@@ -25,6 +27,8 @@ export interface SproutsOptions {
   colors?: SproutColors
   /** Soft halo around the travelling light (needs `glow`). Default true. */
   aura?: boolean
+  /** A preset name or a style object with preset, flowers and petals; default 'botanical'. Invalid values throw a RangeError. */
+  style?: StyleName | SproutStyle
 }
 
 export interface SvgFrameOptions extends SproutsOptions {
@@ -36,7 +40,7 @@ export interface SvgFrameOptions extends SproutsOptions {
   lightPhase?: number
 }
 
-const base = (o: SproutsOptions) => ({ seed: o.seed, width: o.width, height: o.height, variant: o.variant ?? 'auto', density: o.density ?? 2, reach: Math.max(12, o.reach ?? 56) })
+const base = (o: SproutsOptions) => ({ seed: o.seed, width: o.width, height: o.height, variant: o.variant ?? 'auto', density: o.density ?? 2, reach: Math.max(12, o.reach ?? 56), ...resolveStyle(o.style) })
 
 /** Deterministic layout for a seed; `total` is the ms until everything is grown. */
 export function layoutSprouts(options: SproutsOptions): SproutLayout {

@@ -104,6 +104,16 @@ Use the object as the `colors` prop or input (see each package), or under `"colo
 
 ![rose glow](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/colors-rose.gif)
 
+## Styles
+
+`style` changes what grows, never where the vines go. A preset name, or an object that overrides any setting:
+
+| `'meadow'` | `{ flowers: 'none' }` | `{ flowers: ['daisy'], petals: { count: 9, sharp: 1, width: 0.6 } }` |
+| --- | --- | --- |
+| <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/style-meadow.png" alt="Meadow preset" width="220"> | <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/style-no-flowers.png" alt="Vines and leaves only" width="220"> | <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/style-petals.png" alt="Narrow pointed daisies" width="220"> |
+
+All three use the same seed. Details in the [core README](https://github.com/mariosakka/sprouts/blob/main/packages/core/README.md#styles).
+
 ## Light
 
 With `glow` each sprout's light starts as soon as that sprout has grown and then travels along its stems on its own timing, while the flowers sway gently; they loop until the component unmounts. Reduced motion keeps the lights but stops them moving: `<Sprouts glow static={still} />`.

@@ -34,6 +34,11 @@ for (const r of [24, 56, 120]) await still(`reach-${r}.png`, 'small', { seed: 'f
 for (const [i, p] of [0, 0.35, 0.7, 1].entries()) await still(`progress-${i}.png`, 'small', { seed: 'fern', density: 3 }, { progress: p })
 for (const [i, p] of [0, 0.33, 0.66].entries()) await still(`glow-phase-${i}.png`, 'small', { seed: 'fern', density: 3, glow: true }, { lightPhase: p })
 
+// styles
+await still('style-meadow.png', 'small', { seed: 'fern', density: 3, style: 'meadow' })
+await still('style-no-flowers.png', 'small', { seed: 'fern', density: 3, style: { flowers: 'none' } })
+await still('style-petals.png', 'small', { seed: 'fern', density: 3, style: { flowers: ['daisy'], petals: { count: 9, sharp: 1, width: 0.6 } } })
+
 await still('aura-off.png', 'small', { seed: 'fern', density: 3, glow: true, aura: false }, { lightPhase: 0.33 })
 
 // colour sets (geometry is the same in each)

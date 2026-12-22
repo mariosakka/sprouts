@@ -11,7 +11,7 @@
 - **Six layouts:** `corners`, `edge`, `wrap`, `hang`, `climb` and `burst`, or `auto` to pick one from the seed.
 - **Deterministic:** the same `seed` always draws the same garden, on every render, framework and build.
 - **Light:** with `glow`, a light travels along each sprout as soon as it has grown, with an optional `aura`.
-- **Themeable:** repaint the vines, leaves, flowers and light with `colors`.
+- **Themeable:** repaint the vines, leaves, flowers and light with `colors`, and change what grows with `style`.
 - **Typed:** TypeScript declarations for every entry point.
 - **Pure:** no DOM, clock or network; a function from options to an SVG string, so it also runs on the server and in tests.
 
@@ -46,6 +46,7 @@ The SVG is `width + 2 * reach` by `height + 2 * reach`, so place it offset by `-
 | `reach` | `number` | `56` | How far the vines extend past the box, in px (min 12) |
 | `glow` | `boolean` | `false` | Each sprout's light starts as soon as that sprout has grown and keeps travelling along its stems; the flowers sway |
 | `aura` | `boolean` | `true` | The soft halo around the travelling light. `false` keeps only the thin bright line |
+| `style` | `'botanical' \| 'meadow' \| { preset?, flowers?, petals? }` | `'botanical'` | A preset or your own settings: which `flowers` grow (`'none'` for vines and leaves only, or a list of species) and the `petals` shape ([Styles](#styles)). Invalid values throw a `RangeError` |
 | `colors` | `{ vine?, leaf?, flowers?, glow? }` | teal, blue and gold | Repaint with `#rgb`/`#rrggbb`; `flowers` takes one colour or a list. Invalid values throw a `RangeError` |
 
 `renderSproutsSvg` also takes the frame position:
@@ -110,6 +111,24 @@ renderSproutsSvg({ seed: 'fern', width: 240, height: 150, density: 3, glow: true
 ```
 
 <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/glow-phase-1.png" alt="A still frame with the light part-way along the vines" width="360">
+
+## Styles
+
+`style` is a preset name, or an object that can start from a preset and override any field. The default (`'botanical'`) is the picture you already know.
+
+```ts
+renderSproutsSvg({ seed: 'fern', width: 240, height: 150, style: 'meadow' })
+renderSproutsSvg({ seed: 'fern', width: 240, height: 150, style: { flowers: 'none' } }) // vines and leaves only
+renderSproutsSvg({ seed: 'fern', width: 240, height: 150, style: { flowers: ['daisy'], petals: { count: 9, sharp: 1, width: 0.6 } } })
+```
+
+| `'meadow'` | `{ flowers: 'none' }` | `{ flowers: ['daisy'], petals: { count: 9, sharp: 1, width: 0.6 } }` |
+| --- | --- | --- |
+| <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/style-meadow.png" alt="Meadow preset" width="220"> | <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/style-no-flowers.png" alt="Vines and leaves only" width="220"> | <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/style-petals.png" alt="Narrow pointed daisies" width="220"> |
+
+- `flowers`: `'none'` or a list of `bloom`, `cornflower`, `bell`, `forgetmenot`, `daisy`.
+- `petals`: `count` (1 to 40 per layer), `layers` (1 to 3), `width` (a multiplier, 0.2 to 4), `sharp` and `skew` (0 to 1), `spread` (20 to 360 degrees).
+- `SPROUT_STYLES` holds the presets as plain data, so you can inspect or spread them. The same seed keeps its vines whatever the style.
 
 ## Colours
 
