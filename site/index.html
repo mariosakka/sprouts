@@ -49,6 +49,7 @@ input[type=range]{width:100%;accent-color:var(--green)}
 .seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .seg button{flex:1;font:inherit;padding:7px 0;border:0;background:#fff;cursor:pointer;color:var(--ink)}
 .seg button+button{border-left:1px solid var(--line)}.seg button.on{background:var(--green);color:#fff}
+details{margin-top:14px}summary{cursor:pointer;font-size:14px;color:var(--muted)}
 .chk{display:flex;gap:18px;margin-top:14px}.chk label{margin:0;text-transform:none;letter-spacing:0;font-size:15px;font-weight:400;color:var(--ink);display:flex;gap:6px;align-items:center}
 .sw{display:flex;gap:8px}.sw button{width:30px;height:30px;border-radius:50%;border:2px solid transparent;cursor:pointer;outline:1px solid var(--line)}.sw button.on{border-color:var(--ink)}
 .mini{font:600 13px "Segoe UI",sans-serif;border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 11px;cursor:pointer;color:var(--ink);white-space:nowrap}
@@ -91,6 +92,22 @@ footer{padding:48px 0 60px;color:var(--muted);font-size:14px}
       <div class="seg" id="density"><button data-v="1">1</button><button data-v="2" class="on">2</button><button data-v="3">3</button></div>
       <label for="reach">Reach <span id="reachv">56</span> px</label>
       <input id="reach" type="range" min="24" max="120" value="56">
+      <label for="preset">Style</label>
+      <select id="preset"><option>botanical</option><option>meadow</option><option>thorny</option><option>ink</option><option>sketch</option><option>flat</option></select>
+      <details id="fine"><summary>Fine-tune the style</summary>
+        <label for="o-flowers">Flowers</label>
+        <select id="o-flowers"><option value="">preset</option><option value="none">none</option></select>
+        <label for="o-spikes">Vine spikes</label>
+        <select id="o-spikes"><option value="">preset</option><option>none</option><option>thorns</option><option>prickles</option><option>barbs</option></select>
+        <label for="o-fill">Fill</label>
+        <select id="o-fill"><option value="">preset</option><option>gradient</option><option>flat</option><option>none</option></select>
+        <label for="o-outline">Outline</label>
+        <select id="o-outline"><option value="">preset</option><option value="true">on</option><option value="false">off</option></select>
+        <label for="o-line">Line weight <span id="o-linev">1</span></label>
+        <input id="o-line" type="range" min="0.5" max="3" step="0.1" value="1">
+        <label for="o-wobble">Wobble <span id="o-wobblev">0</span></label>
+        <input id="o-wobble" type="range" min="0" max="1" step="0.05" value="0">
+      </details>
       <label>Colours</label>
       <div class="sw" id="colors"></div>
       <div class="chk"><label><input id="glow" type="checkbox" checked> Light</label><label><input id="aura" type="checkbox" checked> Aura</label></div>
@@ -110,6 +127,19 @@ footer{padding:48px 0 60px;color:var(--muted);font-size:14px}
     <figure><img src="images/ui-login.gif" alt="Sign-in" loading="lazy"><figcaption><b>Sign-in</b> <code>edge</code></figcaption></figure>
     <figure><img src="images/ui-notfound.gif" alt="404" loading="lazy"><figcaption><b>404</b> <code>hang</code></figcaption></figure>
     <figure><img src="images/ui-dashboard.gif" alt="Empty state" loading="lazy"><figcaption><b>Empty state</b> <code>climb</code></figcaption></figure>
+  </div>
+</div></section>
+
+<section id="styles"><div class="wrap">
+  <h2>Styles</h2>
+  <p class="sub">One <code>style</code> option: a preset, or your own flowers, petals, spikes, leaves and art style. The layout of a seed never changes. Try them in the playground.</p>
+  <div class="grid g6">
+    <figure><img src="images/style-meadow.png" alt="meadow" loading="lazy"><figcaption><code>meadow</code></figcaption></figure>
+    <figure><img src="images/style-thorny.png" alt="thorny" loading="lazy"><figcaption><code>thorny</code></figcaption></figure>
+    <figure><img src="images/style-ink.png" alt="ink" loading="lazy"><figcaption><code>ink</code></figcaption></figure>
+    <figure><img src="images/style-sketch.png" alt="sketch" loading="lazy"><figcaption><code>sketch</code></figcaption></figure>
+    <figure><img src="images/style-flat.png" alt="flat" loading="lazy"><figcaption><code>flat</code></figcaption></figure>
+    <figure><img src="images/style-petals.png" alt="petals" loading="lazy"><figcaption><code>petals</code></figcaption></figure>
   </div>
 </div></section>
 
@@ -170,12 +200,21 @@ const palettes = {
   sunset: { label: 'Sunset', dot: 'linear-gradient(135deg,#f08a3c,#e5533d)', colors: { flowers: ['#f08a3c', '#e5533d', '#f2c14e'], leaf: '#6b7a2e', vine: '#7a5a2a', glow: '#ffb36b' } },
   mono: { label: 'Mono', dot: 'linear-gradient(135deg,#e9e6dc,#8a8f86)', colors: { flowers: '#e9e6dc', leaf: '#8a8f86', vine: '#b4b8ae', glow: '#ffffff' } },
 }
-const state = { seed: 'about', variant: 'auto', density: 2, reach: 56, glow: true, aura: true, palette: 'default' }
+const state = { seed: 'about', variant: 'auto', density: 2, reach: 56, glow: true, aura: true, palette: 'default', preset: 'botanical', ov: {} }
 const W = 320, H = 200, FRAME_MS = 33
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
 let raf = 0, visible = true
 
-const opts = () => ({ seed: state.seed, width: W, height: H, variant: state.variant, density: state.density, reach: state.reach, glow: state.glow, aura: state.aura, colors: palettes[state.palette].colors })
+// Only what the visitor changed is passed on top of the preset, so the code box shows a minimal style.
+const styleObj = () => {
+  const o = state.ov, s = { preset: state.preset }, d = {}
+  if (o.flowers) s.flowers = o.flowers
+  if (o.spikes) s.vines = { spikes: o.spikes }
+  for (const k of ['fill', 'outline', 'line', 'wobble']) if (o[k] !== undefined) d[k] = o[k]
+  if (Object.keys(d).length) s.draw = d
+  return s
+}
+const opts = () => ({ seed: state.seed, width: W, height: H, variant: state.variant, density: state.density, reach: state.reach, glow: state.glow, aura: state.aura, colors: palettes[state.palette].colors, style: styleObj() })
 
 function place() {
   const r = state.reach, fit = $('fit'), stage = $('stage')
@@ -206,9 +245,10 @@ function run() {
 
 const lit = (v) => (Array.isArray(v) ? `[${v.map(lit).join(', ')}]` : `'${v}'`)
 
+const lit2 = (v) => '{' + JSON.stringify(v).replace(/"(\w+)":/g, '$1: ').replace(/"/g, "'").replace(/,/g, ', ').slice(1, -1).replace(/^/, ' ').replace(/$/, ' ') + '}'
 function code() {
   const c = palettes[state.palette].colors
-  const a = [`seed="${state.seed}"`, state.variant !== 'auto' && `variant="${state.variant}"`, state.density !== 2 && `density={${state.density}}`, state.reach !== 56 && `reach={${state.reach}}`, state.glow && 'glow', state.glow && !state.aura && 'aura={false}', c && `colors={{ ${Object.entries(c).map(([k, v]) => `${k}: ${lit(v)}`).join(', ')} }}`]
+  const a = [`seed="${state.seed}"`, state.variant !== 'auto' && `variant="${state.variant}"`, state.density !== 2 && `density={${state.density}}`, state.reach !== 56 && `reach={${state.reach}}`, state.glow && 'glow', state.glow && !state.aura && 'aura={false}', Object.keys(styleObj()).length > 1 ? `sproutStyle={${lit2(styleObj())}}` : state.preset !== 'botanical' && `sproutStyle="${state.preset}"`, c && `colors={{ ${Object.entries(c).map(([k, v]) => `${k}: ${lit(v)}`).join(', ')} }}`]
   $('code').textContent = `<Sprouts ${a.filter(Boolean).join(' ')} />`
 }
 
@@ -220,6 +260,16 @@ $('variant').onchange = (e) => { state.variant = e.target.value; update() }
 $('reach').oninput = (e) => { state.reach = +e.target.value; $('reachv').textContent = state.reach; update() }
 $('glow').onchange = (e) => { state.glow = e.target.checked; $('aura').disabled = !state.glow; update() }
 $('aura').onchange = (e) => { state.aura = e.target.checked; update() }
+$('preset').onchange = (e) => {
+  state.preset = e.target.value; state.ov = {}
+  for (const id of ['flowers', 'spikes', 'fill', 'outline']) $('o-' + id).value = ''
+  $('o-line').value = 1; $('o-linev').textContent = '1'; $('o-wobble').value = 0; $('o-wobblev').textContent = '0'
+  update()
+}
+for (const [id, k, f] of [['flowers', 'flowers', String], ['spikes', 'spikes', String], ['fill', 'fill', String], ['outline', 'outline', (v) => v === 'true']]) {
+  $('o-' + id).onchange = (e) => { if (e.target.value) state.ov[k] = f(e.target.value); else delete state.ov[k]; update() }
+}
+for (const k of ['line', 'wobble']) $('o-' + k).oninput = (e) => { state.ov[k] = +e.target.value; $('o-' + k + 'v').textContent = e.target.value; update() }
 $('replay').onclick = run
 $('copy').onclick = async (e) => { await navigator.clipboard.writeText($('code').textContent); e.target.textContent = 'Copied'; setTimeout(() => (e.target.textContent = 'Copy code'), 1200) }
 for (const b of $('density').children) b.onclick = () => { state.density = +b.dataset.v; for (const c of $('density').children) c.classList.toggle('on', c === b); update() }
