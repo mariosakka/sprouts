@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.13.0](https://github.com/mariosakka/sprouts/compare/v0.12.0...v0.13.0) (2026-12-22)
+
+
+### Features
+
+* light splits into plant branches, lightSpeed option, softer aura ([7a70844](https://github.com/mariosakka/sprouts/commit/7a70844b81f93bf20bcaea2fca6f1466e2c4035c))
+
 ## [0.12.0](https://github.com/mariosakka/sprouts/compare/v0.11.0...v0.12.0) (2026-12-22)
 
 
