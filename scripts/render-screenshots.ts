@@ -42,6 +42,13 @@ await still('style-petals.png', 'small', { seed: 'fern', density: 3, style: { fl
 for (const kind of ['thorns', 'prickles', 'barbs'] as const) await still(`style-${kind}.png`, 'small', { seed: 'fern', density: 3, style: { flowers: 'none', vines: { spikes: kind } } })
 for (const name of ['ink', 'sketch', 'flat'] as const) await still(`style-${name}.png`, 'small', { seed: 'fern', density: 3, style: name })
 for (const name of ['autumn', 'night', 'pastel', 'lush', 'delicate', 'woodcut'] as const) await still(`style-${name}.png`, 'small', { seed: 'fern', density: 3, style: name })
+for (const name of ['watercolor', 'glass'] as const) await still(`style-${name}.png`, 'small', { seed: 'fern', density: 3, style: name })
+// neon and blueprint are for dark and blue pages: same card, on that page colour
+for (const [name, bg] of [['neon', '#0e1a13'], ['blueprint', '#1d4f91']] as const) {
+  const o: Opts = { seed: 'fern', density: 3, style: name }
+  const sc = await s.scene({ html: `<div style="position:absolute;inset:0;background:${bg}"></div>` + boxed(components.small.replace('class="card" style="', 'class="card" style="background:transparent;box-shadow:inset 0 0 0 1px #ffffff40;color:#fff;'), ...size.small, reachOf(o)), width: size.small[0], height: size.small[1], options: o, dark: true })
+  await writeFile(out(`style-${name}.png`), await sc.still())
+}
 await still('style-thorny.png', 'small', { seed: 'fern', density: 3, style: 'thorny' })
 
 await still('aura-off.png', 'small', { seed: 'fern', density: 3, glow: true, aura: false }, { lightPhase: 0.33 })

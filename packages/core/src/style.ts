@@ -2,7 +2,7 @@ import { FLOWER_SPECIES } from './garden/flowers.js'
 import type { PetalShapeSpec, Species } from './garden/types.js'
 import type { SproutColors } from './render/colors.js'
 
-export type StyleName = 'botanical' | 'meadow' | 'thorny' | 'ink' | 'sketch' | 'flat' | 'autumn' | 'night' | 'pastel' | 'lush' | 'delicate' | 'woodcut'
+export type StyleName = 'botanical' | 'meadow' | 'thorny' | 'ink' | 'sketch' | 'flat' | 'autumn' | 'night' | 'pastel' | 'lush' | 'delicate' | 'woodcut' | 'watercolor' | 'neon' | 'blueprint' | 'glass'
 export type SpikeKind = 'none' | 'thorns' | 'prickles' | 'barbs'
 
 /** Overrides on every flower's petals; omitted fields keep each species' own value. */
@@ -35,10 +35,12 @@ export interface LeafStyle {
 }
 
 export interface DrawStyle {
-  /** 'gradient' (default), 'flat' (one solid colour per part) or 'none' (line art; always outlined). */
-  fill?: 'gradient' | 'flat' | 'none'
+  /** 'gradient' (default), 'flat' (one solid colour per part), 'wash' (translucent, drawn twice so washes overlap like watercolour) or 'none' (line art; always outlined). */
+  fill?: 'gradient' | 'flat' | 'none' | 'wash'
   /** A dark outline around petals and leaves. Default false. */
   outline?: boolean
+  /** Outline tone: 'dark' (default) or 'bright' (light tones, for line art on dark pages). */
+  outlineColor?: 'dark' | 'bright'
   /** Multiplier on every line width, 0.5 to 3. Default 1. */
   line?: number
   /** Hand-drawn jitter, 0 to 1. Default 0. */
@@ -73,6 +75,10 @@ export const SPROUT_STYLES: Record<StyleName, SproutStyle> = {
   lush: { petals: { layers: 3 }, vines: { width: 1.4 }, leaves: { size: 1.3 } },
   delicate: { petals: { width: 0.7 }, vines: { width: 0.6 }, leaves: { size: 0.7 }, draw: { line: 0.7 } },
   woodcut: { draw: { fill: 'flat', outline: true, line: 1.8, wobble: 0.3 } },
+  watercolor: { draw: { fill: 'wash', line: 0.8, wobble: 0.5 }, colors: { vine: '#6f9a8c', leaf: '#8fc4a4', flowers: ['#e58aa6', '#8fb4e8', '#f2c36b', '#b79be0'], glow: '#f6d58a' } },
+  neon: { draw: { fill: 'none', outline: true, outlineColor: 'bright', line: 1.2 }, colors: { vine: '#19e3ff', leaf: '#7dff4f', flowers: ['#ff3df2', '#19e3ff', '#7dff4f', '#ffe94d'], glow: '#ff3df2' } },
+  blueprint: { draw: { fill: 'none', outline: true, outlineColor: 'bright', line: 0.7 }, colors: { vine: '#cfe6ff', leaf: '#cfe6ff', flowers: ['#e8f3ff', '#b7d6ff'], glow: '#ffffff' } },
+  glass: { draw: { fill: 'flat', outline: true, line: 2.2 }, colors: { vine: '#2a2a35', leaf: '#2e9b5a', flowers: ['#d93a3a', '#f0a81e', '#2f6fd6', '#2faa5e'], glow: '#ffd36b' } },
 }
 
 /** What the garden generator needs; `species` is undefined for the default list. */
@@ -83,7 +89,7 @@ export interface ResolvedStyle {
   /** Render-level; undefined when everything is at its default. */
   vines?: { spikes: Exclude<SpikeKind, 'none'> | 'none'; spikeDensity: number; width: number }
   leaves?: 'none' | { size: number }
-  draw?: { fill: 'gradient' | 'flat' | 'none'; outline: boolean; line: number; wobble: number }
+  draw?: { fill: 'gradient' | 'flat' | 'none' | 'wash'; outline: boolean; line: number; wobble: number; outlineColor?: 'bright' }
   /** The style's own colours; the renderers merge them under the `colors` option. */
   colors?: SproutColors
 }
@@ -91,7 +97,7 @@ export interface ResolvedStyle {
 const ALL = Object.keys(FLOWER_SPECIES) as Species[]
 const names = Object.keys(SPROUT_STYLES).join(', ')
 
-const FILLS = ['gradient', 'flat', 'none']
+const FILLS = ['gradient', 'flat', 'none', 'wash']
 const SPIKES: SpikeKind[] = ['none', 'thorns', 'prickles', 'barbs']
 
 function rangeOf(name: string, v: number, lo: number, hi: number): void {
@@ -133,9 +139,10 @@ export function resolveStyle(style?: StyleName | SproutStyle): ResolvedStyle {
   const dg = { ...preset.draw, ...given.draw }
   if (dg.fill !== undefined && !FILLS.includes(dg.fill)) throw new RangeError(`style.draw.fill must be one of ${FILLS.join(', ')}, got ${String(dg.fill)}`)
   if (dg.outline !== undefined && typeof dg.outline !== 'boolean') throw new RangeError('style.draw.outline must be true or false')
+  if (dg.outlineColor !== undefined && dg.outlineColor !== 'dark' && dg.outlineColor !== 'bright') throw new RangeError(`style.draw.outlineColor must be 'dark' or 'bright', got ${String(dg.outlineColor)}`)
   if (dg.line !== undefined) rangeOf('draw.line', dg.line, 0.5, 3)
   if (dg.wobble !== undefined) rangeOf('draw.wobble', dg.wobble, 0, 1)
-  const draw = { fill: dg.fill ?? 'gradient', outline: dg.outline ?? false, line: dg.line ?? 1, wobble: dg.wobble ?? 0 }
+  const draw = { fill: dg.fill ?? 'gradient', outline: dg.outline ?? false, line: dg.line ?? 1, wobble: dg.wobble ?? 0, ...(dg.outlineColor === 'bright' ? { outlineColor: 'bright' as const } : {}) }
   const list = Array.isArray(flowers) ? [...new Set(flowers)] : undefined
   const isDefault = list && list.length === ALL.length
   return {
@@ -145,6 +152,6 @@ export function resolveStyle(style?: StyleName | SproutStyle): ResolvedStyle {
     ...(vines.spikes !== 'none' || vines.spikeDensity !== 1 || vines.width !== 1 ? { vines } : {}),
     ...(leafGiven === 'none' ? { leaves: 'none' as const } : leafSize !== 1 ? { leaves: { size: leafSize } } : {}),
     ...(given.colors || preset.colors ? { colors: { ...preset.colors, ...given.colors } } : {}),
-    ...(draw.fill !== 'gradient' || draw.outline || draw.line !== 1 || draw.wobble !== 0 ? { draw } : {}),
+    ...(draw.fill !== 'gradient' || draw.outline || draw.line !== 1 || draw.wobble !== 0 || draw.outlineColor ? { draw } : {}),
   }
 }

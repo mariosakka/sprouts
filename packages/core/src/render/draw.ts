@@ -1,5 +1,5 @@
 /** How things are drawn: resolved from `style.draw`. Undefined everywhere means the default gradient look. */
-export interface DrawLook { fill: 'gradient' | 'flat' | 'none'; outline: boolean; line: number; wobble: number }
+export interface DrawLook { fill: 'gradient' | 'flat' | 'none' | 'wash'; outline: boolean; line: number; wobble: number; /** 'bright' outlines with the light tones; absent means dark. */ outlineColor?: 'dark' | 'bright' }
 
 /** Line art: no fill means the outline has to carry the shape. */
 export const inked = (d?: DrawLook): boolean => Boolean(d && (d.outline || d.fill === 'none'))
