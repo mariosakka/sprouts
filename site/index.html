@@ -9,16 +9,19 @@
 <meta property="og:title" content="Sprouts">
 <meta property="og:description" content="Vines and flowers that grow around any box on your page.">
 <meta property="og:image" content="images/glow-hero.gif">
+<script>try{var t=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
-:root{--bg:#f6f4ef;--ink:#1d2a22;--muted:#5d6b62;--line:#ddd8cd;--green:#2f6b45;--card:#fff;--dark:#0e1a13}
+:root{--bg:#f6f4ef;--ink:#1d2a22;--muted:#5d6b62;--line:#ddd8cd;--green:#2f6b45;--link:#2f6b45;--card:#fff;--field:#fff;--chip:#ece8dd;--pre:#13211a;--shot:#f6f4ef;--dark:#0e1a13;--shadow:#1d2a2210;color-scheme:light}
+html[data-theme=dark]{--bg:#0d1511;--ink:#e6eee8;--muted:#9bb0a2;--line:#26352c;--green:#3f8a5c;--link:#7fd0a0;--card:#16211b;--field:#1c2a22;--chip:#243329;--pre:#0a120e;--shot:#e9e6dc;--dark:#070d0a;--shadow:#00000040;color-scheme:dark}
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth}
 body{background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",system-ui,-apple-system,sans-serif}
-a{color:var(--green)}
+a{color:var(--link)}
 .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
 nav{display:flex;align-items:center;gap:22px;padding:18px 0;font-size:15px}
 nav b{font-size:20px;margin-right:auto;letter-spacing:-.01em}
-nav a{color:var(--ink);text-decoration:none}nav a:hover{color:var(--green)}
+nav a{color:var(--ink);text-decoration:none}nav a:hover{color:var(--link)}
+.theme{font:inherit;background:none;border:1.5px solid var(--line);border-radius:999px;width:36px;height:32px;cursor:pointer;color:var(--ink)}
 nav .gh{border:1.5px solid var(--ink);border-radius:999px;padding:5px 14px;font-weight:600}
 h1{font-size:clamp(34px,5.4vw,58px);line-height:1.07;letter-spacing:-.025em;margin:34px 0 14px}
 h2{font-size:clamp(24px,3vw,32px);letter-spacing:-.015em;margin-bottom:6px}
@@ -29,13 +32,13 @@ section>.wrap>p.sub{color:var(--muted);margin-bottom:26px;max-width:640px}
 .btn{display:inline-block;font:600 15px "Segoe UI",system-ui,sans-serif;border-radius:10px;padding:11px 20px;background:var(--green);color:#fff;text-decoration:none;border:0;cursor:pointer}
 .btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
 code,pre{font:13.5px/1.55 ui-monospace,Consolas,monospace}
-pre{white-space:pre-wrap;word-break:break-word;background:#13211a;color:#dfeadf;border-radius:12px;padding:16px 18px;overflow:auto}
+pre{white-space:pre-wrap;word-break:break-word;background:var(--pre);color:#dfeadf;border-radius:12px;padding:16px 18px;overflow:auto}
 /* playground */
 .play{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;margin-top:34px;align-items:start}
-.stage{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;min-height:480px;display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 10px 30px #1d2a2210}
+.stage{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;min-height:480px;display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 10px 30px var(--shadow)}
 #fit{position:relative;transform-origin:center}
 #box{position:relative;width:320px;height:200px}
-.sample{height:100%;border-radius:14px;background:#fff;box-shadow:0 1px 0 var(--line),0 8px 24px #1d2a2212;overflow:hidden}
+.sample{height:100%;border-radius:14px;background:var(--card);box-shadow:0 1px 0 var(--line),0 8px 24px var(--shadow);overflow:hidden}
 .sample i{display:block;height:80px;background:linear-gradient(135deg,#b7d3c0,#8fb6c9)}
 .sample div{padding:14px 16px}.sample b{font-size:17px}.sample small{display:block;color:var(--muted);margin:2px 0 10px}
 .sample span{display:inline-block;font:600 13px "Segoe UI",sans-serif;background:var(--green);color:#fff;border-radius:8px;padding:7px 14px}
@@ -44,27 +47,40 @@ pre{white-space:pre-wrap;word-break:break-word;background:#13211a;color:#dfeadf;
 .panel label{display:block;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:14px 0 6px}
 .panel label:first-child{margin-top:0}
 .row{display:flex;gap:8px;align-items:center}
-input[type=text],select{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+input[type=text],select{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink)}
 input[type=range]{width:100%;accent-color:var(--green)}
 .seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.seg button{flex:1;font:inherit;padding:7px 0;border:0;background:#fff;cursor:pointer;color:var(--ink)}
+.seg button{flex:1;font:inherit;padding:7px 0;border:0;background:var(--field);cursor:pointer;color:var(--ink)}
 .seg button+button{border-left:1px solid var(--line)}.seg button.on{background:var(--green);color:#fff}
 details{margin-top:14px}summary{cursor:pointer;font-size:14px;color:var(--muted)}
 .chk{display:flex;gap:18px;margin-top:14px}.chk label{margin:0;text-transform:none;letter-spacing:0;font-size:15px;font-weight:400;color:var(--ink);display:flex;gap:6px;align-items:center}
 .sw{display:flex;gap:8px}.sw button{width:30px;height:30px;border-radius:50%;border:2px solid transparent;cursor:pointer;outline:1px solid var(--line)}.sw button.on{border-color:var(--ink)}
-.mini{font:600 13px "Segoe UI",sans-serif;border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 11px;cursor:pointer;color:var(--ink);white-space:nowrap}
+.mini{font:600 13px "Segoe UI",sans-serif;border:1px solid var(--line);background:var(--field);border-radius:8px;padding:8px 11px;cursor:pointer;color:var(--ink);white-space:nowrap}
 #code{margin-top:14px}
 /* galleries */
 .grid{display:grid;gap:18px}
 .g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g6{grid-template-columns:repeat(6,minmax(0,1fr))}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
 figure{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-figure img{display:block;width:100%;height:auto}
-figcaption{padding:9px 13px;font-size:14px;color:var(--muted)}figcaption b{color:var(--ink)}figcaption code{background:#ece8dd;border-radius:5px;padding:1px 6px}
+figure img{display:block;width:100%;height:auto;background:var(--shot)}
+figcaption{padding:9px 13px;font-size:14px;color:var(--muted)}figcaption b{color:var(--ink)}figcaption code{background:var(--chip);border-radius:5px;padding:1px 6px}
 .dark{background:var(--dark);color:#e9efe9;margin-top:64px;padding:64px 0}
 .dark h2{color:#fff}.dark .sub{color:#a9bcaf}
 table{border-collapse:collapse;width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);font-size:15px}th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}tr:last-child td{border:0}
-td code{background:#ece8dd;color:var(--ink);border-radius:5px;padding:2px 7px}
+td code{background:var(--chip);color:var(--ink);border-radius:5px;padding:2px 7px}
+/* recipes */
+.recipes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.recipe{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.rstage{position:relative;display:flex;align-items:center;justify-content:center;height:300px;background:var(--bg);overflow:hidden}
+.rbox{position:relative;width:240px;height:150px}.rslot{position:absolute;pointer-events:none;overflow:visible}.rslot svg{display:block}
+.rui{height:100%;border-radius:12px;background:var(--card);box-shadow:0 1px 0 var(--line),0 8px 22px var(--shadow);padding:14px 16px;font-size:14px;overflow:hidden}
+.rui b{display:block;font-size:16px}.rui small{color:var(--muted)}
+.rui .ln{height:8px;border-radius:4px;background:var(--line);margin:9px 0}.rui .pill{display:inline-block;margin-top:8px;font:600 12px "Segoe UI",sans-serif;background:var(--green);color:#fff;border-radius:7px;padding:6px 12px}
+.rui.night{background:#161b2e;color:#e8ecff}.rui.night small{color:#9aa6d6}.rui.night .ln{background:#2a3252}
+.rstage.nightbg{background:#0e1220}
+.rtext{padding:14px 16px 16px}.rtext h3{font-size:17px;margin-bottom:2px}.rtext p{color:var(--muted);font-size:14px;margin-bottom:10px}
+.rtext pre{font-size:12.5px;padding:10px 12px}
+@media(max-width:700px){.recipes{grid-template-columns:1fr}}
 footer{padding:48px 0 60px;color:var(--muted);font-size:14px}
 @media(max-width:860px){.play{grid-template-columns:1fr}.g6{grid-template-columns:repeat(3,minmax(0,1fr))}.g3{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.g3,.g2{grid-template-columns:1fr}nav a:not(.gh){display:none}}
@@ -72,7 +88,7 @@ footer{padding:48px 0 60px;color:var(--muted);font-size:14px}
 </head>
 <body>
 <div class="wrap">
-  <nav><b>Sprouts</b><a href="#play">Playground</a><a href="#pages">Examples</a><a href="#layouts">Layouts</a><a href="#install">Install</a><a class="gh" href="https://github.com/mariosakka/sprouts">GitHub</a></nav>
+  <nav><b>Sprouts</b><a href="#play">Playground</a><a href="#pages">Examples</a><a href="#recipes">Recipes</a><a href="#layouts">Layouts</a><a href="#install">Install</a><a class="gh" href="https://github.com/mariosakka/sprouts">GitHub</a><button class="theme" id="theme" aria-label="Toggle dark theme" title="Toggle dark theme"></button></nav>
   <h1>Vines and flowers that grow around any box.</h1>
   <p class="lead">Curved vines, leaves and flowers grow around a card, a hero or a whole page, with light travelling along the stems. Deterministic per seed: the same string always draws the same garden.</p>
   <div class="cta"><a class="btn" href="#install">Get started</a><a class="btn ghost" href="#play">Try it live</a></div>
@@ -151,6 +167,12 @@ footer{padding:48px 0 60px;color:var(--muted);font-size:14px}
   </div>
 </div></section>
 
+<section id="recipes"><div class="wrap">
+  <h2>Recipes</h2>
+  <p class="sub">Live, not screenshots: each card is the library running right here with the options under it. Scroll and they grow.</p>
+  <div class="recipes" id="recipes-grid"></div>
+</div></section>
+
 <section id="layouts"><div class="wrap">
   <h2>Ten layouts</h2>
   <p class="sub">The same seed in every layout. Or pass <code>auto</code> and the seed picks one of the first six.</p>
@@ -206,6 +228,11 @@ export const Card = () => (
 import { layoutSprouts, renderSproutsSvg } from './sprouts.js'
 
 const $ = (id) => document.getElementById(id)
+
+// theme toggle: the early script in <head> already set data-theme from storage or the system
+const setTheme = (t) => { document.documentElement.dataset.theme = t; try { localStorage.setItem('theme', t) } catch {} ; $('theme').textContent = t === 'dark' ? '☀' : '☾' }
+$('theme').onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark')
+$('theme').textContent = document.documentElement.dataset.theme === 'dark' ? '☀' : '☾'
 const palettes = {
   default: { label: 'Default', dot: 'linear-gradient(135deg,#3d62b0,#d6b85f)' },
   rose: { label: 'Rose', dot: 'linear-gradient(135deg,#e8799a,#4f7a3a)', colors: { flowers: ['#e8799a', '#f4b6c8'], leaf: '#4f7a3a', vine: '#3f6a30', glow: '#ffd27a' } },
@@ -293,6 +320,58 @@ for (const [k, p] of Object.entries(palettes)) {
   $('colors').append(b)
 }
 new IntersectionObserver(([e]) => { visible = e.isIntersecting }).observe($('stage'))
+
+// Recipes: small live demos. Each grows once when scrolled into view; glow ones keep a light travelling while visible.
+const RW = 240, RH = 150
+const ui = {
+  pricing: '<b>Team plan</b><small>per seat, billed yearly</small><div class="ln"></div><div class="ln" style="width:70%"></div><span class="pill">Start trial</span>',
+  signin: '<b>Welcome back</b><small>Sign in to continue</small><div class="ln" style="height:22px"></div><div class="ln" style="height:22px"></div><span class="pill">Sign in</span>',
+  hero: '<b>Ship faster</b><small>One platform for the whole team</small><div class="ln"></div><span class="pill">Get started</span>',
+  lost: '<b>404</b><small>This page wandered off.</small><div class="ln"></div><span class="pill">Go home</span>',
+  profile: '<b>Ada Lovelace</b><small>Analyst · London</small><div class="ln"></div><div class="ln" style="width:60%"></div><span class="pill">Follow</span>',
+  settings: '<b>Notifications</b><small>Choose what reaches you</small><div class="ln"></div><div class="ln"></div><div class="ln" style="width:55%"></div>',
+  news: '<b>Weekly digest</b><small>Every Monday, no spam</small><div class="ln" style="height:22px"></div><span class="pill">Subscribe</span>',
+  terminal: '<b>$ npm i sprouts</b><small>added 5 packages in 2s</small><div class="ln"></div><div class="ln" style="width:40%"></div>',
+}
+const recipes = [
+  { title: 'Pricing card', ui: 'pricing', o: { seed: 'pricing', variant: 'corners', density: 2 } },
+  { title: 'Sign-in, soft pastel', ui: 'signin', o: { seed: 'welcome', variant: 'edge', density: 2, style: 'pastel' } },
+  { title: 'Night hero with glowing light', ui: 'hero', night: true, o: { seed: 'launch', variant: 'burst', density: 3, glow: true, style: 'night' } },
+  { title: '404 in autumn', ui: 'lost', o: { seed: 'lost', variant: 'hang', density: 2, style: 'autumn' } },
+  { title: 'Profile with meadow flowers', ui: 'profile', o: { seed: 'ada', variant: 'wrap', density: 2, style: 'meadow' } },
+  { title: 'Settings, delicate lines', ui: 'settings', o: { seed: 'prefs', variant: 'sides', density: 2, style: 'delicate' } },
+  { title: 'Newsletter in a full frame', ui: 'news', o: { seed: 'digest', variant: 'frame', density: 2, style: 'lush' } },
+  { title: 'Terminal, thorny and dark', ui: 'terminal', night: true, o: { seed: 'cli', variant: 'top', density: 2, style: 'thorny', glow: true } },
+]
+const sq = (v) => JSON.stringify(v).replace(/"(\w+)":/g, '$1: ').replace(/"/g, "'").replace(/,/g, ', ')
+const grid = $('recipes-grid')
+for (const r of recipes) {
+  const reach = 56
+  const el = document.createElement('div'); el.className = 'recipe'
+  el.innerHTML = `<div class="rstage${r.night ? ' nightbg' : ''}"><div class="rbox"><div class="rslot" style="left:${-reach}px;top:${-reach}px"></div><div class="rui${r.night ? ' night' : ''}">${ui[r.ui]}</div></div></div>`
+    + `<div class="rtext"><h3>${r.title}</h3><p><code>${r.o.variant}</code>${r.o.style ? ' · <code>' + r.o.style + '</code>' : ''}${r.o.glow ? ' · glow' : ''}</p><pre>${'&lt;Sprouts ' + Object.entries(r.o).map(([k, v]) => typeof v === 'string' ? k + '="' + v + '"' : v === true ? k : k + '={' + sq(v) + '}').join(' ') + ' /&gt;'}</pre></div>`
+  grid.append(el)
+  const slot = el.querySelector('.rslot')
+  const o = { ...r.o, width: RW, height: RH, reach }
+  const total = layoutSprouts(o).total
+  const draw = (progress, phase) => { slot.innerHTML = renderSproutsSvg({ ...o, progress, phase }) }
+  draw(reduced ? 1 : 0, 0)
+  if (reduced) continue
+  let started = false, on = false, rid = 0
+  const run = () => {
+    const t0 = performance.now(); let last = 0
+    const tick = (now) => {
+      rid = requestAnimationFrame(tick)
+      if (!on || now - last < FRAME_MS) return
+      last = now
+      const t = now - t0, progress = Math.min(1, t / total)
+      draw(progress, o.glow ? t / 14000 : 0)
+      if (progress >= 1 && !o.glow) cancelAnimationFrame(rid)
+    }
+    rid = requestAnimationFrame(tick)
+  }
+  new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on && !started) { started = true; run() } }, { threshold: 0.4 }).observe(el)
+}
 addEventListener('resize', place)
 update()
 </script>
