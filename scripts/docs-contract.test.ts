@@ -23,3 +23,10 @@ test('package READMEs only use absolute links and images, so npm renders them li
     expect(links.filter((l) => !/^(https?:|#|mailto:)/.test(l)), pkg).toEqual([])
   }
 })
+
+test('the project site is indexable: canonical link, sitemap and robots agree with the homepage', () => {
+  const home = (JSON.parse(read('packages/core/package.json')) as { homepage: string }).homepage
+  expect(read('site/index.html')).toContain(`<link rel="canonical" href="${home}">`)
+  expect(read('site/sitemap.xml')).toContain(`<loc>${home}</loc>`)
+  expect(read('site/robots.txt')).toContain(`Sitemap: ${home}sitemap.xml`)
+})
