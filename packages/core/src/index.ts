@@ -2,13 +2,13 @@ import { layoutSprouts as layout, SPROUT_VARIANTS } from './garden/sproutLayout.
 import type { SproutDensity, SproutLayout, SproutVariant } from './garden/types.js'
 import type { SproutColors } from './render/colors.js'
 import { renderSproutsFrame } from './render/sprouts.js'
-import { resolveStyle, SPROUT_STYLES, type LeafStyle, type PetalShape, type SpikeKind, type DrawStyle, type SproutStyle, type StyleName, type VineStyle } from './style.js'
+import { resolveStyle, SPROUT_STYLES, type LeafStyle, type PetalShape, type SpikeKind, type DrawStyle, type AuraStyle, type SproutStyle, type StyleName, type VineStyle } from './style.js'
 
 export type { SproutLayout, Species } from './garden/types.js'
 export type Variant = SproutVariant
 export type Density = SproutDensity
 export { SPROUT_VARIANTS }
-export type { SproutColors, PetalShape, SproutStyle, StyleName, VineStyle, LeafStyle, SpikeKind, DrawStyle }
+export type { SproutColors, PetalShape, SproutStyle, StyleName, VineStyle, LeafStyle, SpikeKind, DrawStyle, AuraStyle }
 export { SPROUT_STYLES }
 
 export interface SproutsOptions {
@@ -29,7 +29,7 @@ export interface SproutsOptions {
   aura?: boolean
   /** How fast the light travels, 0.25 to 4 times the normal speed (needs `glow`). Default 1. Invalid values throw a RangeError. */
   lightSpeed?: number
-  /** A preset name or a style object (preset, flowers, petals, vines, leaves, draw); default 'botanical'. Invalid values throw a RangeError. */
+  /** A preset name or a style object (preset, flowers, petals, vines, leaves, draw, aura); default 'botanical'. Invalid values throw a RangeError. */
   style?: StyleName | SproutStyle
 }
 

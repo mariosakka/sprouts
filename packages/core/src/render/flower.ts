@@ -3,6 +3,9 @@ import { easeOut, petalPhase, phase, ramp } from '../garden/timeline.js'
 import type { FlowerGeometry } from '../garden/types.js'
 import { inked, lineOf, wobble, type DrawLook } from './draw.js'
 
+/** Ambient aura: `color` defaults to the flower's glow, `size` multiplies the radius, `intensity` is the opacity (0 to 1). */
+export interface AuraLook { color?: string; size: number; intensity: number }
+
 export interface FlowerRenderOptions {
   /** Unique id prefix: gradient/filter ids inside the returned markup are `${uid}-...`. */
   uid: string
@@ -12,6 +15,8 @@ export interface FlowerRenderOptions {
   swayTime?: number
   /** Art style; omitted draws the default gradient petals. */
   draw?: DrawLook
+  /** Soft coloured glow behind the flower, for any fill; omitted draws none. */
+  aura?: AuraLook
 }
 
 const n = (v: number): string => String(Math.round(v * 1e4) / 1e4)
@@ -70,6 +75,12 @@ export function renderFlower(geometry: FlowerGeometry, progress: number, options
     `<defs>${grad('o', pal.outer)}${grad('i', pal.inner)}` +
     `<radialGradient id="${id}-g"><stop offset="0" stop-color="${pal.glow}" stop-opacity=".32"/><stop offset="1" stop-color="${pal.glow}" stop-opacity="0"/></radialGradient></defs>`
 
+  const au = options.aura
+  const ac = au?.color ?? pal.glow
+  const ambient = au && bud > 0.001
+    ? `<defs><radialGradient id="${id}-a"><stop offset="0" stop-color="${ac}" stop-opacity=".9"/><stop offset=".45" stop-color="${ac}" stop-opacity=".4"/><stop offset="1" stop-color="${ac}" stop-opacity="0"/></radialGradient></defs>`
+      + `<circle r="${n(g.glowR * 1.25 * au.size)}" fill="url(#${id}-a)" opacity="${n(au.intensity * bud)}"/>`
+    : ''
   const glowOp = fill === 'gradient' ? ramp(open, 0.3, 1) : 0
   const glow = glowOp > 0 ? `<circle r="${n(g.glowR)}" fill="url(#${id}-g)" opacity="${n(glowOp)}"/>` : ''
 
@@ -112,5 +123,5 @@ export function renderFlower(geometry: FlowerGeometry, progress: number, options
   }).join('')
 
   const sway = options.idle ? ` transform="rotate(${n(swayAngle(g.seed, options.swayTime ?? 0))})"` : ''
-  return `<g>${defs}${glow}<g${sway}>${sepals}${petals}${centre}${stamens}</g></g>`
+  return `<g>${defs}${ambient}${glow}<g${sway}>${sepals}${petals}${centre}${stamens}</g></g>`
 }

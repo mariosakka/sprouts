@@ -123,6 +123,14 @@ footer{padding:48px 0 60px;color:var(--muted);font-size:14px}
         <input id="o-line" type="range" min="0.5" max="3" step="0.1" value="1">
         <label for="o-wobble">Wobble <span id="o-wobblev">0</span></label>
         <input id="o-wobble" type="range" min="0" max="1" step="0.05" value="0">
+        <label for="o-aura">Flower aura</label>
+        <select id="o-aura"><option value="">preset</option><option value="true">on</option><option value="false">off</option></select>
+        <label for="o-acolor">Aura colour</label>
+        <select id="o-acolor"><option value="">flower's own</option><option value="#f2b632">gold</option><option value="#ff7aa8">pink</option><option value="#7aa8ff">blue</option><option value="#ffffff">white</option></select>
+        <label for="o-asize">Aura size <span id="o-asizev">1</span></label>
+        <input id="o-asize" type="range" min="0.5" max="3" step="0.1" value="1">
+        <label for="o-aint">Aura intensity <span id="o-aintv">0.35</span></label>
+        <input id="o-aint" type="range" min="0" max="1" step="0.05" value="0.35">
       </details>
       <label>Colours</label>
       <div class="sw" id="colors"></div>
@@ -255,6 +263,9 @@ const styleObj = () => {
   if (o.spikes) s.vines = { spikes: o.spikes }
   for (const k of ['fill', 'outline', 'line', 'wobble']) if (o[k] !== undefined) d[k] = o[k]
   if (Object.keys(d).length) s.draw = d
+  const a = {}
+  for (const [k, key] of [['aura', 'flowers'], ['acolor', 'color'], ['asize', 'size'], ['aint', 'intensity']]) if (o[k] !== undefined) a[key] = o[k]
+  if (Object.keys(a).length) s.aura = a
   return s
 }
 const opts = () => ({ seed: state.seed, width: W, height: H, variant: state.variant, density: state.density, reach: state.reach, glow: state.glow, aura: state.aura, lightSpeed: state.speed, colors: palettes[state.palette].colors, style: styleObj() })
@@ -307,14 +318,15 @@ $('under').onchange = (e) => { state.under = e.target.checked; update(false) }
 $('aura').onchange = (e) => { state.aura = e.target.checked; update() }
 $('preset').onchange = (e) => {
   state.preset = e.target.value; state.ov = {}
-  for (const id of ['flowers', 'spikes', 'fill', 'outline']) $('o-' + id).value = ''
+  for (const id of ['flowers', 'spikes', 'fill', 'outline', 'aura', 'acolor']) $('o-' + id).value = ''
+  $('o-asize').value = 1; $('o-asizev').textContent = '1'; $('o-aint').value = 0.35; $('o-aintv').textContent = '0.35'
   $('o-line').value = 1; $('o-linev').textContent = '1'; $('o-wobble').value = 0; $('o-wobblev').textContent = '0'
   update()
 }
-for (const [id, k, f] of [['flowers', 'flowers', String], ['spikes', 'spikes', String], ['fill', 'fill', String], ['outline', 'outline', (v) => v === 'true']]) {
+for (const [id, k, f] of [['flowers', 'flowers', String], ['spikes', 'spikes', String], ['fill', 'fill', String], ['outline', 'outline', (v) => v === 'true'], ['aura', 'aura', (v) => v === 'true'], ['acolor', 'acolor', String]]) {
   $('o-' + id).onchange = (e) => { if (e.target.value) state.ov[k] = f(e.target.value); else delete state.ov[k]; update() }
 }
-for (const k of ['line', 'wobble']) $('o-' + k).oninput = (e) => { state.ov[k] = +e.target.value; $('o-' + k + 'v').textContent = e.target.value; update() }
+for (const k of ['line', 'wobble', 'asize', 'aint']) $('o-' + k).oninput = (e) => { state.ov[k] = +e.target.value; $('o-' + k + 'v').textContent = e.target.value; update() }
 $('replay').onclick = run
 $('copy').onclick = async (e) => { await navigator.clipboard.writeText($('code').textContent); e.target.textContent = 'Copied'; setTimeout(() => (e.target.textContent = 'Copy code'), 1200) }
 for (const b of $('density').children) b.onclick = () => { state.density = +b.dataset.v; for (const c of $('density').children) c.classList.toggle('on', c === b); update() }
