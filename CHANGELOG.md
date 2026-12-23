@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.15.0](https://github.com/mariosakka/sprouts/compare/v0.14.2...v0.15.0) (2026-12-23)
+
+
+### Features
+
+* layer prop to put the sprouts behind other UI ([9215e98](https://github.com/mariosakka/sprouts/commit/9215e98304b3cb263391114922e9612e83fa83d9))
+
+
+### Bug Fixes
+
+* light the plant stem and all its branches together ([be084c1](https://github.com/mariosakka/sprouts/commit/be084c1991d156511986ed4a62e124048f46a28c))
+
 ## [0.14.2](https://github.com/mariosakka/sprouts/compare/v0.14.1...v0.14.2) (2026-12-23)
 
 
