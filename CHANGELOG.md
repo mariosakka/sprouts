@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.16.0](https://github.com/mariosakka/sprouts/compare/v0.15.0...v0.16.0) (2026-12-23)
+
+
+### Features
+
+* dark theme and live recipes on the project site ([79e924b](https://github.com/mariosakka/sprouts/commit/79e924b329458fbc0c5a6a7be04ed214f6514602))
+
 ## [0.15.0](https://github.com/mariosakka/sprouts/compare/v0.14.2...v0.15.0) (2026-12-23)
 
 
