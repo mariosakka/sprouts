@@ -40,6 +40,10 @@ The components measure their parent and render an SVG that is bigger than it by 
 
 The parent needs a real size (set a width and height, or let content define it). If a component renders at the 320 by 200 fallback, the parent had no measurable size at mount time.
 
+### Behind your UI
+
+`layer="under"` (Vue, React, Angular; default `'over'`) puts the sprouts behind the parent's content. The component sets `z-index: -1` on its root and `isolation: isolate` on its parent element (`parentElement`), so the vines stay above the parent's own background but below its children. The parent's previous inline `isolation` is restored on unmount or when `layer` returns to `'over'`. The parent becomes a stacking context, and the overlay needs `position: absolute` as above.
+
 ## Accessibility and motion
 
 The overlay is `aria-hidden` and decorative. The components do not read `prefers-reduced-motion` for you; pass `static` when the user prefers reduced motion (see [examples](examples.md)).

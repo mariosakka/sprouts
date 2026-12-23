@@ -60,6 +60,17 @@ It is `aria-hidden`; it does not read `prefers-reduced-motion` for you (see [Red
 | `colors` | `{ vine?, leaf?, flowers?, glow? }` | teal, blue and gold | Repaint with `#rgb`/`#rrggbb`; `flowers` takes one colour or a list. Invalid values throw a `RangeError` |
 | `sproutStyle` | `StyleName \| SproutStyle` | `'botanical'` | A preset (`'meadow'`, `'thorny'`, `'ink'`, `'sketch'`, `'flat'`, `'autumn'`, `'night'`, `'pastel'`, `'lush'`, `'delicate'`, `'woodcut'`) or your own settings: flowers, petals, spikes, leaves and art style. See [Styles](https://github.com/mariosakka/sprouts/blob/main/packages/core/README.md#styles) |
 | `static` | `boolean` | `false` | Skip the animation and show the final frame |
+| `layer` | `'over' \| 'under'` | `'over'` | `'under'` puts the sprouts behind your UI instead of over it. See [Behind your UI](#behind-your-ui) |
+
+## Behind your UI
+
+By default the sprouts sit over their parent's content. Pass `layer="under"` to put them behind it, so your card, text and buttons cover the vines:
+
+```
+<sprouts seed="about" layer="under" />
+```
+
+This sets `z-index: -1` on the sprouts element and `isolation: isolate` on its parent element, so the vines stay above the parent's own background but below its children. The parent's inline `isolation` is restored when the component unmounts or `layer` goes back to `'over'`. Two things to know: the parent becomes a stacking context (its `z-index`, `opacity` and `transform` stacking behave accordingly), and the sprouts element needs `position: absolute` (see the [guide](https://github.com/mariosakka/sprouts/blob/main/docs/guide.md#placing-the-overlay-vue-react-angular)) for `z-index` to apply. Give your content a background, or it shows the vines through it.
 
 ## Layouts
 

@@ -5,7 +5,7 @@ import { layoutSprouts, renderSproutsSvg, type Density, type SproutColors, type 
   selector: 'sprouts',
   template: '',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { 'aria-hidden': 'true', class: 'sprouts' },
+  host: { 'aria-hidden': 'true', class: 'sprouts', '[style.z-index]': "layer() === 'under' ? -1 : null" },
 })
 export class SproutsComponent {
   readonly seed = input<string | number>(1)
@@ -19,9 +19,18 @@ export class SproutsComponent {
   /** A preset name or a style object. Not called `style`: Angular reads `[style]` as a style binding. */
   readonly sproutStyle = input<StyleName | SproutStyle | undefined>(undefined)
   readonly static = input(false)
+  /** `'under'` puts the sprouts behind the parent's content and sets `isolation: isolate` on the parent element. */
+  readonly layer = input<'over' | 'under'>('over')
 
   constructor() {
     const el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement
+    afterRenderEffect((onCleanup) => {
+      const parent = el.parentElement
+      if (!parent || this.layer() !== 'under') return
+      const before = parent.style.isolation
+      parent.style.isolation = 'isolate'
+      onCleanup(() => { parent.style.isolation = before })
+    })
     // afterRenderEffect only runs in the browser (SSR-safe) and re-runs when any input changes.
     afterRenderEffect((onCleanup) => {
       const { seed, variant, density, reach } = { seed: this.seed(), variant: this.variant(), density: this.density(), reach: this.reach() }
