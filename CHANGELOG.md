@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.0](https://github.com/mariosakka/sprouts/compare/v0.17.0...v1.0.0) (2026-12-23)
+
+
+### Miscellaneous Chores
+
+* add a test script to every package and release 1.0.0 ([e713878](https://github.com/mariosakka/sprouts/commit/e7138787f3de307ed2f039e67614fb5af0fae8be))
+
 ## [0.17.0](https://github.com/mariosakka/sprouts/compare/v0.16.0...v0.17.0) (2026-12-23)
 
 
