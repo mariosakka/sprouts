@@ -56,3 +56,26 @@ describe('one packet per stem', () => {
     }
   })
 })
+
+describe('branches light together', () => {
+  test("while the main stem's light is mid-stem, every branch of that plant is lit too", () => {
+    const layout = layoutSprouts(o)
+    const groups = layout.plants.map((p) => growPlant(p.spec).nodes).filter((n) => n.length > 1)
+    expect(groups.length).toBeGreaterThan(0)
+    let checked = 0
+    for (let i = 0; i < 80; i++) {
+      const svg = renderSproutsSvg({ ...o, lightPhase: i / 80 })
+      const start = (d: string): number | undefined => {
+        const m = new RegExp(`<path d="${d.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"[^>]*stroke="#fff3b8"[^>]*stroke-dashoffset="(-?[\\d.]+)"`).exec(svg)
+        return m ? -Number(m[1]) : undefined
+      }
+      for (const nodes of groups) {
+        const s = start(nodes[0]!.stem.d)
+        if (s === undefined || s < 0 || s > nodes[0]!.stem.total / 2) continue
+        checked++
+        for (const b of nodes.slice(1)) expect(start(b.stem.d), 'a branch is lit with its plant').toBeDefined()
+      }
+    }
+    expect(checked).toBeGreaterThan(0)
+  })
+})

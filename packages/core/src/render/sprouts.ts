@@ -84,16 +84,17 @@ export function renderSproutsFrame(options: SproutsFrameOptions): string {
     if (look && look.spikes !== 'none') art += renderSpikes(v, drawn, vi, seedNumber(options.seed), { ...look, spikes: look.spikes }, theme.stem)
     const end = v.delay + v.duration
     if (!lit(end)) continue
-    // The light runs down the vine, and where a plant leaves it, on along the plant's stem and into its branches, at the same px speed.
+    // The light runs down the vine; where a plant leaves it, the plant's stem and all its branches light at the same moment and finish together
+    // (one pulse that splits), each crossing its own length in the same time.
     const kids = layout.plants.flatMap((p, pi) => (p.vine === vi && lit(p.delay + p.duration) ? [{ pi, a: p.at * v.path.total, nodes: grownPlants[pi]!.nodes }] : []))
-    const reach = (nodes: (typeof kids)[number]['nodes']): number => Math.max(...nodes.map((n) => n.branchAt * nodes[0]!.stem.total + n.stem.total))
-    const route = Math.max(v.path.total, ...kids.map((k) => k.a + reach(k.nodes)))
+    const span = (nodes: (typeof kids)[number]['nodes']): number => nodes[0]!.stem.total + coreOf(nodes[0]!.stem.total)
+    const route = Math.max(v.path.total, ...kids.map((k) => k.a + span(k.nodes)))
     const tail = (lightAt(end) * 1.4 - 0.2) * route
     vineLight += pulse(v.path.d, v.path.total, tail, theme, aura)
     const head = tail + coreOf(v.path.total)
     for (const k of kids) {
-      const main = k.nodes[0]!.stem.total
-      plantLights[k.pi] = k.nodes.map((n) => pulse(n.stem.d, n.stem.total, head - k.a - n.branchAt * main - coreOf(n.stem.total), theme, aura))
+      const u = (head - k.a) / span(k.nodes)
+      plantLights[k.pi] = k.nodes.map((n) => pulse(n.stem.d, n.stem.total, u * (n.stem.total + coreOf(n.stem.total)) - coreOf(n.stem.total), theme, aura))
     }
   }
   art += vineLight
