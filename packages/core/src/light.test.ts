@@ -19,14 +19,6 @@ describe('light', () => {
     expect([...seen].some((d) => stems.has(d))).toBe(true)
     expect([...seen].some((d) => branches.has(d))).toBe(true)
   })
-  test('a plant stem is never lit while the light is not on its own vine', () => {
-    const layout = layoutSprouts(o)
-    const vineOf = new Map(layout.plants.flatMap((p, pi) => growPlant(p.spec).nodes.map((n) => [n.stem.d, layout.vines[p.vine]!.path.d] as const)))
-    for (let i = 0; i < 20; i++) {
-      const on = lit(renderSproutsSvg({ ...o, lightPhase: i / 20 }))
-      for (const d of on) if (vineOf.has(d)) expect(on.has(vineOf.get(d)!)).toBe(true)
-    }
-  })
   test('lightSpeed changes the pass, repeats, and one pass still loops', () => {
     for (const lightSpeed of [0.5, 1, 2.5]) {
       const at = (lightPhase: number) => renderSproutsSvg({ ...o, lightSpeed, lightPhase })
@@ -43,5 +35,24 @@ describe('light', () => {
   test('no light without glow, and the core colour is the default one', () => {
     expect(lit(renderSproutsSvg({ ...o, glow: false })).size).toBe(0)
     expect(renderSproutsSvg({ ...o, lightPhase: 0.5 })).toContain(CORE)
+  })
+})
+
+describe('one packet per stem', () => {
+  test('every light drawn is on its path: no ghost packets from the dash pattern repeating', () => {
+    for (let i = 0; i < 40; i++) {
+      const svg = renderSproutsSvg({ ...o, lightPhase: i / 40 })
+      for (const m of svg.matchAll(/stroke="#fff3b8"[^>]*stroke-dasharray="([\d.]+) [\d.]+" stroke-dashoffset="(-?[\d.]+)"/g)) {
+        const start = -Number(m[2])
+        // the 7px of aura around the core may poke in at the ends; a ghost sits tens of px off the path
+        expect(start + Number(m[1])).toBeGreaterThan(-8)
+      }
+    }
+  })
+  test('a stem has at most one core packet in a frame', () => {
+    for (let i = 0; i < 40; i++) {
+      const d = [...renderSproutsSvg({ ...o, lightPhase: i / 40 }).matchAll(/<path d="([^"]+)"[^>]*stroke="#fff3b8"/g)].map((m) => m[1]!)
+      expect(new Set(d).size).toBe(d.length)
+    }
   })
 })

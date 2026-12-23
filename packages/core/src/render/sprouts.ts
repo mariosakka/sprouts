@@ -43,6 +43,9 @@ const coreOf = (length: number): number => Math.min(0.14 * length, 26)
 function pulse(d: string, length: number, start: number, theme: Theme, aura: boolean): string {
   if (length < 1) return ''
   const core = coreOf(length)
+  // Not on the path yet, or already past its end. Skipping it matters: a dash pattern repeats every 2 * length + core px, so a pulse
+  // waiting far before the path would show its previous repeat on the stem as a ghost packet.
+  if (start + core + 7 <= 0 || start - 7 >= length) return ''
   const dash = (w: number, o: number, c: string, from: number, len: number): string =>
     `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${o}" stroke-dasharray="${len.toFixed(2)} ${(2 * length).toFixed(2)}" stroke-dashoffset="${(-from).toFixed(2)}"/>`
   // Two soft layers that hug the core and fade out around it, instead of one wide block that runs past it.

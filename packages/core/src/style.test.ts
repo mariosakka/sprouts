@@ -9,12 +9,12 @@ const sha = (s: string): string => createHash('sha1').update(s).digest('hex')
 
 // Hashes of the default output (light drawn under leaves and flowers): a style that is not given must never change the picture.
 const PINNED: [string, Variant, Density, string][] = [
-  ['about', 'corners', 2, 'ec070c61604138ac6d781363ef7399dbc6fc4a61'],
-  ['hero', 'burst', 3, '8b2e9d3df1f606e0d9ef4693dd3b4389c8a7708c'],
-  ['fern', 'wrap', 1, 'fea2009bdf1ba28d73d1b94c735a9aae7eccda46'],
-  ['lost', 'hang', 2, '6eb25ea53a1e280885529ebc81b45649f203080e'],
-  ['dash', 'climb', 2, 'f7f180f55ab3b53dc5a0d5b28ba84e29fbf1ac48'],
-  ['login', 'edge', 2, '0a4d75ae213cbfb69f306352d373a4705ce2ebd0'],
+  ['about', 'corners', 2, '79680969594c7ec788639606d93c0995cbe06574'],
+  ['hero', 'burst', 3, 'a6bd271c6a2a3d7134fc1b9d13ad63d4712b9c32'],
+  ['fern', 'wrap', 1, 'df67ddbe4e13a50b06bd593368bb5181342b9f69'],
+  ['lost', 'hang', 2, 'd605e7bc465b4c1bed9a9554f8d2e2af8eb83843'],
+  ['dash', 'climb', 2, 'eca582a9731ca2adeb83fda77f6cb83d495e5fba'],
+  ['login', 'edge', 2, '5466a612cb708cd069c45b91e7b6f3fabf644441'],
 ]
 const frame = (seed: string, variant: Variant, density: Density) => ({ seed, width: 320, height: 200, variant, density, glow: true, progress: 0.7, phase: 0.2 })
 
