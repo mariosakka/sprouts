@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.17.0](https://github.com/mariosakka/sprouts/compare/v0.16.0...v0.17.0) (2026-12-23)
+
+
+### Features
+
+* customizable ambient aura for flowers and stems ([9773702](https://github.com/mariosakka/sprouts/commit/9773702418f2d783d6ee93615f3a3b30f5c84bf3))
+
 ## [0.16.0](https://github.com/mariosakka/sprouts/compare/v0.15.0...v0.16.0) (2026-12-23)
 
 
