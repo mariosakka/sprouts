@@ -154,6 +154,12 @@ Only the drawing changes, never the layout.
 
 <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/style-thorny.png" alt="The thorny preset" width="260">
 
+### Aura
+
+`style: { aura: { flowers: true, size: 1.4, intensity: 0.6 } }` adds a soft glow behind every flower and a faint halo along each stem; `color` tints it and `light: { size }` scales the halo around the travelling light.
+
+<img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/style-aura.png" alt="Flowers with an ambient aura" width="260">
+
 Every picture here uses the same seed. Details in the [core README](https://github.com/mariosakka/sprouts/blob/main/packages/core/README.md#styles).
 
 ## Light

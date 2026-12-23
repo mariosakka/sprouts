@@ -33,7 +33,7 @@ const paletteFrom = (b: string): Pick<Palette, 'outer' | 'inner' | 'edge' | 'vei
 })
 
 /** Validates a colour (throws a RangeError) and returns it. */
-const hex = (c: string): string => mix(c, c, 0)
+export const hex = (c: string): string => mix(c, c, 0)
 
 /** Built-in teal and gold unless `colors` says otherwise. Throws a RangeError on a colour that is not hex. */
 export function resolveTheme(c: SproutColors = {}): Theme {

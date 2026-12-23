@@ -25,6 +25,8 @@ export interface SproutsFrameOptions extends SproutLayoutOptions {
   /** Art style; omitted draws the default gradient look. */
   draw?: DrawLook
   leaves?: ResolvedStyle['leaves']
+  /** Ambient aura and light-halo size from `style.aura`. */
+  auraStyle?: ResolvedStyle['auraStyle']
 }
 
 const UID = 's'
@@ -40,16 +42,16 @@ const PASS_MS = (SWAY_SECONDS * 1000) / GLOW_PASSES
 const coreOf = (length: number): number => Math.min(0.14 * length, 26)
 
 /** Short light pulse whose tail is `start` px along a stem (negative: still entering); dashes in real px (librsvg ignores pathLength). */
-function pulse(d: string, length: number, start: number, theme: Theme, aura: boolean): string {
+function pulse(d: string, length: number, start: number, theme: Theme, aura: boolean, k = 1): string {
   if (length < 1) return ''
   const core = coreOf(length)
   // Not on the path yet, or already past its end. Skipping it matters: a dash pattern repeats every 2 * length + core px, so a pulse
   // waiting far before the path would show its previous repeat on the stem as a ghost packet.
-  if (start + core + 7 <= 0 || start - 7 >= length) return ''
+  if (start + core + 7 * k <= 0 || start - 7 * k >= length) return ''
   const dash = (w: number, o: number, c: string, from: number, len: number): string =>
     `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${o}" stroke-dasharray="${len.toFixed(2)} ${(2 * length).toFixed(2)}" stroke-dashoffset="${(-from).toFixed(2)}"/>`
   // Two soft layers that hug the core and fade out around it, instead of one wide block that runs past it.
-  return (aura ? dash(9, 0.16, theme.halo, start - 7, core + 14) + dash(5.5, 0.32, theme.halo, start - 3, core + 6) : '') + dash(3, 1, theme.core, start, core)
+  return (aura ? dash(9 * k, 0.16, theme.halo, start - 7 * k, core + 14 * k) + dash(5.5 * k, 0.32, theme.halo, start - 3 * k, core + 6 * k) : '') + dash(3, 1, theme.core, start, core)
 }
 
 /** One whole overlay frame as an SVG string (Sprouts.vue, framework-free). */
@@ -77,6 +79,8 @@ export function renderSproutsFrame(options: SproutsFrameOptions): string {
   const grownPlants = layout.plants.map((p) => growPlant(p.spec))
   const plantLights: string[][] = layout.plants.map(() => [])
   const look = options.vines
+  const ambient = options.auraStyle?.flowers ? options.auraStyle : undefined
+  const lk = options.auraStyle?.lightSize ?? 1
   const leafSize = options.leaves === 'none' ? 0 : options.leaves?.size ?? 1
   for (const [vi, v] of layout.vines.entries()) {
     const drawn = vineDrawn(v, t)
@@ -90,11 +94,11 @@ export function renderSproutsFrame(options: SproutsFrameOptions): string {
     const span = (nodes: (typeof kids)[number]['nodes']): number => nodes[0]!.stem.total + coreOf(nodes[0]!.stem.total)
     const route = Math.max(v.path.total, ...kids.map((k) => k.a + span(k.nodes)))
     const tail = (lightAt(end) * 1.4 - 0.2) * route
-    vineLight += pulse(v.path.d, v.path.total, tail, theme, aura)
+    vineLight += pulse(v.path.d, v.path.total, tail, theme, aura, lk)
     const head = tail + coreOf(v.path.total)
     for (const k of kids) {
       const u = (head - k.a) / span(k.nodes)
-      plantLights[k.pi] = k.nodes.map((n) => pulse(n.stem.d, n.stem.total, u * (n.stem.total + coreOf(n.stem.total)) - coreOf(n.stem.total), theme, aura))
+      plantLights[k.pi] = k.nodes.map((n) => pulse(n.stem.d, n.stem.total, u * (n.stem.total + coreOf(n.stem.total)) - coreOf(n.stem.total), theme, aura, lk))
     }
   }
   art += vineLight
@@ -104,7 +108,7 @@ export function renderSproutsFrame(options: SproutsFrameOptions): string {
     const grown = grownPlants[pi]!
     const geometry = { ...grown, nodes: grown.nodes.map((n) => ({ ...n, flower: { ...n.flower, palette: repaint(n.flower.palette, theme, pi) } })) }
     const lights = plantLights[pi]!
-    art += renderPlant(geometry, lp, { uid: `${UID}-p${pi}`, idle: lp >= 1, swayTime: phase * SWAY_SECONDS, theme, lights, leaves: options.leaves, draw: options.draw })
+    art += renderPlant(geometry, lp, { uid: `${UID}-p${pi}`, idle: lp >= 1, swayTime: phase * SWAY_SECONDS, theme, lights, leaves: options.leaves, draw: options.draw, aura: ambient })
   })
   const defs = leafDefs(UID, theme)
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="${-reach} ${-reach} ${W} ${H}">${defs}<g>${art}</g></svg>`

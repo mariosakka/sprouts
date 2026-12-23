@@ -3,7 +3,7 @@ import { clamp01, easeOut, phase, ramp } from '../garden/timeline.js'
 import type { PlantGeometry, SproutLeaf, SproutVine } from '../garden/types.js'
 import { resolveTheme, type Theme } from './colors.js'
 import { inked, lineOf, wobble, type DrawLook } from './draw.js'
-import { renderFlower } from './flower.js'
+import { renderFlower, type AuraLook } from './flower.js'
 
 const DEFAULT = resolveTheme()
 const num = (n: number): string => String(Math.round(n * 1000) / 1000)
@@ -48,11 +48,11 @@ export function renderLeaf(leaf: SproutLeaf, grown: number, uid: string, theme: 
   return `<g transform="translate(${num(leaf.x)} ${num(leaf.y)}) rotate(${num(leaf.rotate)})">${leafDefs(uid, theme)}${leafBody(uid, leaf.size * grown, 1.2, 1.4, theme, draw, `${leaf.x},${leaf.y}`)}</g>`
 }
 
-export interface PlantRenderOptions { uid: string; idle?: boolean; swayTime?: number; theme?: Theme; /** Light pulse markup per node, drawn on the stem and under the leaves and flower. */ lights?: string[]; /** 'none' removes the leaves; otherwise a size multiplier. */ leaves?: 'none' | { size: number }; /** Art style; omitted draws the default gradient look. */ draw?: DrawLook }
+export interface PlantRenderOptions { uid: string; idle?: boolean; swayTime?: number; theme?: Theme; /** Light pulse markup per node, drawn on the stem and under the leaves and flower. */ lights?: string[]; /** 'none' removes the leaves; otherwise a size multiplier. */ leaves?: 'none' | { size: number }; /** Art style; omitted draws the default gradient look. */ draw?: DrawLook; /** Ambient aura behind flowers and along stems; omitted draws none. */ aura?: AuraLook }
 
 /** A grown plant (stems, leaves, flowers, branches) at plant progress 0..1. Uses renderFlower for each flower. */
 export function renderPlant(geometry: PlantGeometry, progress: number, options: PlantRenderOptions): string {
-  const { uid, idle = false, swayTime = 0, theme = DEFAULT, lights = [], leaves: leafStyle, draw } = options
+  const { uid, idle = false, swayTime = 0, theme = DEFAULT, lights = [], leaves: leafStyle, draw, aura } = options
   const leafScale = leafStyle === 'none' ? 0 : leafStyle?.size ?? 1
   const nodes = geometry.nodes.map((n, i) => {
     const lp = n.start >= 1 ? 0 : clamp01((clamp01(progress) - n.start) / (1 - n.start))
@@ -61,9 +61,10 @@ export function renderPlant(geometry: PlantGeometry, progress: number, options: 
       const s = easeOut(ramp(ph.leaf, j * 0.2, j * 0.2 + 0.7)) * leafScale
       return s > 0 ? `<g transform="translate(${num(l.x)} ${num(l.y)}) rotate(${num(l.rotate)})">${leafBody(uid, l.size * s, 0.8, 1, theme, draw, `${i}.${j}`)}</g>` : ''
     }).join('')
-    const flower = renderFlower(n.flower, lp, { uid: `${uid}-n${i}`, idle: idle && lp >= 1, swayTime, draw })
+    const flower = renderFlower(n.flower, lp, { uid: `${uid}-n${i}`, idle: idle && lp >= 1, swayTime, draw, aura })
     const at = n.at
-    return `<g>${stroke(n.stem.d, n.stem.total, ph.stem, 2.2, theme.stem, draw)}${lights[i] ?? ''}${leaves}`
+    const halo = aura ? `<g opacity="${num(aura.intensity * 0.5)}">${stroke(n.stem.d, n.stem.total, ph.stem, 9 * aura.size, aura.color ?? n.flower.palette.glow, draw)}</g>` : ''
+    return `<g>${halo}${stroke(n.stem.d, n.stem.total, ph.stem, 2.2, theme.stem, draw)}${lights[i] ?? ''}${leaves}`
       + `<g transform="translate(${num(at.x)} ${num(at.y)}) rotate(${num(at.rotate)}) scale(${num(at.scale)})">${flower}</g></g>`
   }).join('')
   return `<g>${leafDefs(uid, theme)}${nodes}</g>`

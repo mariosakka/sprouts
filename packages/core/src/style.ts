@@ -1,6 +1,6 @@
 import { FLOWER_SPECIES } from './garden/flowers.js'
 import type { PetalShapeSpec, Species } from './garden/types.js'
-import type { SproutColors } from './render/colors.js'
+import { hex, type SproutColors } from './render/colors.js'
 
 export type StyleName = 'botanical' | 'meadow' | 'thorny' | 'ink' | 'sketch' | 'flat' | 'autumn' | 'night' | 'pastel' | 'lush' | 'delicate' | 'woodcut' | 'watercolor' | 'neon' | 'blueprint' | 'glass'
 export type SpikeKind = 'none' | 'thorns' | 'prickles' | 'barbs'
@@ -47,6 +47,19 @@ export interface DrawStyle {
   wobble?: number
 }
 
+export interface AuraStyle {
+  /** A soft glow behind every flower and a faint halo along each plant stem. Default false. */
+  flowers?: boolean
+  /** `#rgb` or `#rrggbb`; default: each flower's own glow colour. */
+  color?: string
+  /** Multiplier on the glow radius and halo width, 0.5 to 3. Default 1. */
+  size?: number
+  /** Opacity of the ambient aura, 0 to 1. Default 0.35. */
+  intensity?: number
+  /** The halo around the travelling light (the `aura` option). */
+  light?: { /** Multiplier on its stroke widths and lengths, 0.5 to 3. Default 1. */ size?: number }
+}
+
 export interface SproutStyle {
   /** Start from this preset; default 'botanical'. Your other fields override it. */
   preset?: StyleName
@@ -57,6 +70,7 @@ export interface SproutStyle {
   /** 'none' removes every leaf. */
   leaves?: 'none' | LeafStyle
   draw?: DrawStyle
+  aura?: AuraStyle
   /** Default colours of the style; the `colors` option, when given, wins field by field. */
   colors?: SproutColors
 }
@@ -90,6 +104,8 @@ export interface ResolvedStyle {
   vines?: { spikes: Exclude<SpikeKind, 'none'> | 'none'; spikeDensity: number; width: number }
   leaves?: 'none' | { size: number }
   draw?: { fill: 'gradient' | 'flat' | 'none' | 'wash'; outline: boolean; line: number; wobble: number; outlineColor?: 'bright' }
+  /** Render-level; undefined when the aura is at its defaults (nothing ambient, light halo unscaled). */
+  auraStyle?: { flowers: boolean; color?: string; size: number; intensity: number; lightSize: number }
   /** The style's own colours; the renderers merge them under the `colors` option. */
   colors?: SproutColors
 }
@@ -143,6 +159,14 @@ export function resolveStyle(style?: StyleName | SproutStyle): ResolvedStyle {
   if (dg.line !== undefined) rangeOf('draw.line', dg.line, 0.5, 3)
   if (dg.wobble !== undefined) rangeOf('draw.wobble', dg.wobble, 0, 1)
   const draw = { fill: dg.fill ?? 'gradient', outline: dg.outline ?? false, line: dg.line ?? 1, wobble: dg.wobble ?? 0, ...(dg.outlineColor === 'bright' ? { outlineColor: 'bright' as const } : {}) }
+  const au = { ...preset.aura, ...given.aura }
+  if (au.flowers !== undefined && typeof au.flowers !== 'boolean') throw new RangeError('style.aura.flowers must be true or false')
+  if (au.color !== undefined) hex(au.color)
+  if (au.size !== undefined) rangeOf('aura.size', au.size, 0.5, 3)
+  if (au.intensity !== undefined) rangeOf('aura.intensity', au.intensity, 0, 1)
+  const lightSize = { ...preset.aura?.light, ...given.aura?.light }.size
+  if (lightSize !== undefined) rangeOf('aura.light.size', lightSize, 0.5, 3)
+  const aura = { flowers: au.flowers ?? false, ...(au.color ? { color: au.color } : {}), size: au.size ?? 1, intensity: au.intensity ?? 0.35, lightSize: lightSize ?? 1 }
   const list = Array.isArray(flowers) ? [...new Set(flowers)] : undefined
   const isDefault = list && list.length === ALL.length
   return {
@@ -151,6 +175,7 @@ export function resolveStyle(style?: StyleName | SproutStyle): ResolvedStyle {
     ...(Object.keys(petals).length ? { shape: petals } : {}),
     ...(vines.spikes !== 'none' || vines.spikeDensity !== 1 || vines.width !== 1 ? { vines } : {}),
     ...(leafGiven === 'none' ? { leaves: 'none' as const } : leafSize !== 1 ? { leaves: { size: leafSize } } : {}),
+    ...(aura.flowers || aura.lightSize !== 1 ? { auraStyle: aura } : {}),
     ...(given.colors || preset.colors ? { colors: { ...preset.colors, ...given.colors } } : {}),
     ...(draw.fill !== 'gradient' || draw.outline || draw.line !== 1 || draw.wobble !== 0 || draw.outlineColor ? { draw } : {}),
   }
