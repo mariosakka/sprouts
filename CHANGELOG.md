@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.1](https://github.com/mariosakka/sprouts/compare/v0.14.0...v0.14.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* stop ghost light packets on stems before the light reaches them ([cd85a83](https://github.com/mariosakka/sprouts/commit/cd85a83303607c91cb8b0cded203eaa0b75afdf7))
+
 ## [0.14.0](https://github.com/mariosakka/sprouts/compare/v0.13.0...v0.14.0) (2026-12-22)
 
 
