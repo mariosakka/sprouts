@@ -267,3 +267,35 @@ describe('more presets and layouts', () => {
     for (let i = 0; i < 24; i++) expect(six).toContain(layoutSprouts({ ...o, seed: i, variant: 'auto' }).variant)
   })
 })
+
+describe('painterly and print styles', () => {
+  const o = { seed: 'about', width: 320, height: 200, variant: 'burst' as const, density: 3 as const }
+  const NEW = ['watercolor', 'neon', 'blueprint', 'glass'] as const
+  const count = (svg: string, what: string): number => svg.split(what).length - 1
+  test('wash and outlineColor resolve and are validated; defaults stay silent', () => {
+    expect(resolveStyle({ draw: { fill: 'wash' } }).draw).toMatchObject({ fill: 'wash', outline: false })
+    expect(resolveStyle('neon').draw).toMatchObject({ fill: 'none', outlineColor: 'bright' })
+    expect(resolveStyle({ draw: { outlineColor: 'dark' } })).toEqual({ noPlants: false })
+    for (const draw of [{ outlineColor: 'red' }, { outlineColor: 1 }, { fill: 'washed' }]) expect(() => resolveStyle({ draw } as never)).toThrow(RangeError)
+  })
+  test('each new preset renders finite output that differs from default and each other, with the layout unchanged', () => {
+    const svgs = [undefined, ...NEW].map((style) => renderSproutsSvg({ ...o, style }))
+    expect(new Set(svgs).size).toBe(5)
+    for (const svg of svgs) expect(svg).not.toMatch(/NaN|Infinity/)
+    for (const style of NEW) expect(layoutSprouts({ ...o, ...resolveStyle(style) })).toEqual(layoutSprouts(o))
+  })
+  test('wash draws every petal and leaf twice, translucent', () => {
+    const base = { ...o, style: { draw: { wobble: 0.5 } } }
+    const flat = renderSproutsSvg({ ...base, style: { draw: { fill: 'flat' as const, wobble: 0.5 } } })
+    const wash = renderSproutsSvg({ ...base, style: { draw: { fill: 'wash' as const, wobble: 0.5 } } })
+    expect(count(wash, 'opacity=".55"') + count(wash, 'opacity="0.55"')).toBeGreaterThan(0)
+    expect(count(wash, '<path')).toBeGreaterThan(count(flat, '<path'))
+    expect(wash).not.toBe(flat)
+  })
+  test('a bright outline uses the light tones', () => {
+    const dark = renderSproutsSvg({ ...o, style: { draw: { fill: 'none', outline: true } } })
+    const bright = renderSproutsSvg({ ...o, style: { draw: { fill: 'none', outline: true, outlineColor: 'bright' } } })
+    expect(bright).not.toBe(dark)
+    expect(bright).toBe(renderSproutsSvg({ ...o, style: { draw: { fill: 'none', outline: true, outlineColor: 'bright' } } }))
+  })
+})

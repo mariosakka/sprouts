@@ -29,11 +29,12 @@ function leafBody(uid: string, s: number, edge: number, rib: number, theme: Them
       + `<path d="${LEAF.midrib}" fill="none" stroke="${theme.leafRib}" stroke-opacity=".7" stroke-width="${rib}"/></g>`
   }
   const k = lineOf(draw)
-  const fill = draw.fill === 'gradient' ? `url(#${uid}-l)` : draw.fill === 'flat' ? theme.leafFrom : 'none'
+  const fill = draw.fill === 'gradient' ? `url(#${uid}-l)` : draw.fill === 'none' ? 'none' : theme.leafFrom
   const ink = inked(draw)
-  const body = draw.fill === 'none' ? '' : `<path d="${wobble(LEAF.d, draw.wobble, salt + 'f')}" fill="${fill}"/>`
-  return `<g transform="scale(${num(s)})">${body}<path d="${wobble(LEAF.d, draw.wobble, salt + 'o')}" fill="none" stroke="${ink ? theme.leafTo : theme.leafEdge}" stroke-opacity="${ink ? 1 : 0.5}" stroke-width="${num(edge * k * (ink ? 1.2 : 1))}"/>`
-    + `<path d="${wobble(LEAF.midrib, draw.wobble, salt + 'r')}" fill="none" stroke="${ink ? theme.leafTo : theme.leafRib}" stroke-opacity="${ink ? 0.8 : 0.7}" stroke-width="${num(rib * k)}"/></g>`
+  const bright = ink && draw.outlineColor === 'bright'
+  const body = draw.fill === 'none' ? '' : draw.fill === 'wash' ? ['f', 'w'].map((k) => `<path d="${wobble(LEAF.d, draw.wobble, salt + k)}" fill="${theme.leafFrom}" fill-opacity=".55"/>`).join('') : `<path d="${wobble(LEAF.d, draw.wobble, salt + 'f')}" fill="${fill}"/>`
+  return `<g transform="scale(${num(s)})">${body}<path d="${wobble(LEAF.d, draw.wobble, salt + 'o')}" fill="none" stroke="${bright ? theme.leafEdge : ink ? theme.leafTo : theme.leafEdge}" stroke-opacity="${ink ? 1 : 0.5}" stroke-width="${num(edge * k * (ink ? 1.2 : 1))}"/>`
+    + `<path d="${wobble(LEAF.midrib, draw.wobble, salt + 'r')}" fill="none" stroke="${bright ? theme.leafRib : ink ? theme.leafTo : theme.leafRib}" stroke-opacity="${ink ? 0.8 : 0.7}" stroke-width="${num(rib * k)}"/></g>`
 }
 
 /** A vine stem drawn `drawn` (0..1) of its length. Real-pixel dashes: never pathLength (librsvg ignores it). */

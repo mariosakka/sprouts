@@ -49,7 +49,7 @@ The SVG is `width + 2 * reach` by `height + 2 * reach`, so place it offset by `-
 | `glow` | `boolean` | `false` | Each sprout's light starts as soon as that sprout has grown and keeps travelling along its stems; the flowers sway |
 | `aura` | `boolean` | `true` | The soft halo around the travelling light. `false` keeps only the thin bright line |
 | `lightSpeed` | `number` | `1` | How fast the light travels, 0.25 to 4 times the normal speed (needs `glow`). It also runs from a vine into the stems and branches of its plants. Invalid values throw a `RangeError` |
-| `style` | `'botanical' \| 'meadow' \| 'thorny' \| 'ink' \| 'sketch' \| 'flat' \| 'autumn' \| 'night' \| 'pastel' \| 'lush' \| 'delicate' \| 'woodcut' \| { preset?, flowers?, petals?, vines?, leaves?, draw? }` | `'botanical'` | A preset or your own settings: which `flowers` grow (`'none'` for vines and leaves only, or a list of species) the `petals` shape, spikes on the `vines`, the `leaves` and the art style `draw` ([Styles](#styles)). Invalid values throw a `RangeError` |
+| `style` | `'botanical' \| 'meadow' \| 'thorny' \| 'ink' \| 'sketch' \| 'flat' \| 'autumn' \| 'night' \| 'pastel' \| 'lush' \| 'delicate' \| 'woodcut' \| 'watercolor' \| 'neon' \| 'blueprint' \| 'glass' \| { preset?, flowers?, petals?, vines?, leaves?, draw? }` | `'botanical'` | A preset or your own settings: which `flowers` grow (`'none'` for vines and leaves only, or a list of species) the `petals` shape, spikes on the `vines`, the `leaves` and the art style `draw` ([Styles](#styles)). Invalid values throw a `RangeError` |
 | `colors` | `{ vine?, leaf?, flowers?, glow? }` | teal, blue and gold | Repaint with `#rgb`/`#rrggbb`; `flowers` takes one colour or a list. Invalid values throw a `RangeError` |
 
 `renderSproutsSvg` also takes the frame position:
@@ -134,9 +134,10 @@ renderSproutsSvg({ seed: 'fern', width: 240, height: 150, style: { flowers: ['da
 - `vines`: `spikes` (`'none'`, `'thorns'`, `'prickles'` or `'barbs'`), `spikeDensity` (0.25 to 4) and `width` (a multiplier, 0.5 to 3). Spikes grow with the vine.
 - `leaves`: `'none'` or `{ size }` (a multiplier, 0.3 to 1.3).
 - `'thorny'` is vines with barbs and no flowers: `{ flowers: 'none', vines: { spikes: 'barbs', width: 1.3 }, leaves: { size: 0.8 } }`.
-- `draw`: `fill` (`'gradient'`, `'flat'` or `'none'` for line art), `outline` (a dark outline on petals and leaves), `line` (a multiplier on every line width, 0.5 to 3) and `wobble` (hand-drawn jitter, 0 to 1). `fill: 'none'` is always outlined.
+- `draw`: `fill` (`'gradient'`, `'flat'`, `'wash'` for translucent watercolour washes drawn twice, or `'none'` for line art), `outline` (an outline on petals and leaves), `outlineColor` (`'dark'`, the default, or `'bright'` for light line art on dark pages), `line` (a multiplier on every line width, 0.5 to 3) and `wobble` (hand-drawn jitter, 0 to 1). `fill: 'none'` is always outlined.
 - `'ink'` is outlined line art, `'sketch'` is flat colour with a wobbly outline, `'flat'` is solid colour with no gradients or glow.
 - `'autumn'`, `'night'` and `'pastel'` set colours (your `colors` option still wins, field by field); `'lush'`, `'delicate'` and `'woodcut'` change vine, leaf, petal and line weights.
+- `'watercolor'` is soft translucent washes with a hand-drawn edge; `'glass'` is stained glass with jewel colours and thick dark outlines; `'neon'` (bright line art) and `'blueprint'` (pale lines) are meant for a dark and a blue page.
 - `SPROUT_STYLES` holds the presets as plain data, so you can inspect or spread them. The same seed keeps its vines whatever the style.
 
 ### Art styles
@@ -161,6 +162,14 @@ Art styles only change how things are drawn: the layout is the same as the defau
 | `lush` | `delicate` | `woodcut` |
 | --- | --- | --- |
 | <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/style-lush.png" alt="lush" width="220"> | <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/style-delicate.png" alt="delicate" width="220"> | <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/style-woodcut.png" alt="woodcut" width="220"> |
+
+| `watercolor` | `neon` | `blueprint` |
+| --- | --- | --- |
+| <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/style-watercolor.png" alt="watercolor" width="220"> | <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/style-neon.png" alt="neon" width="220"> | <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/style-blueprint.png" alt="blueprint" width="220"> |
+
+| `glass` |
+| --- |
+| <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/style-glass.png" alt="glass" width="220"> |
 
 ### Spikes
 

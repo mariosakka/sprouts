@@ -136,6 +136,14 @@ Only the drawing changes, never the layout.
 | --- | --- | --- |
 | <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/style-lush.png" alt="lush" width="220"> | <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/style-delicate.png" alt="delicate" width="220"> | <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/style-woodcut.png" alt="woodcut" width="220"> |
 
+| `watercolor` | `neon` | `blueprint` |
+| --- | --- | --- |
+| <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/style-watercolor.png" alt="watercolor" width="220"> | <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/style-neon.png" alt="neon" width="220"> | <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/style-blueprint.png" alt="blueprint" width="220"> |
+
+| `glass` |
+| --- |
+| <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/style-glass.png" alt="glass" width="220"> |
+
 ### Spikes
 
 | `spikes: 'thorns'` | `spikes: 'prickles'` | `spikes: 'barbs'` |

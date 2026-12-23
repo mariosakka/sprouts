@@ -86,8 +86,8 @@ export function renderFlower(geometry: FlowerGeometry, progress: number, options
     const edge = wobble(p.d, wob, 'o')
     return (
       `<g transform="rotate(${n(p.angle * (0.12 + 0.88 * grow))}) scale(${n(scale)})">` +
-      (bud > 0.001 && fill !== 'none' ? `<path d="${wobble(p.d, wob, 'f')}" fill="${fill === 'flat' ? (p.layer ? pal.inner : pal.outer)[1] : `url(#${id}-${p.layer ? 'i' : 'o'})`}" opacity="${n(bud)}"/>` : '') +
-      `<path d="${edge}" fill="none" stroke="${ink ? pal.outer[0] : pal.edge}" stroke-width="${sw(ink ? 1.3 : 0.9)}" stroke-linejoin="round" ${dash(edge, 1 - ramp(grow, 0, 0.85))}/>` +
+      (bud > 0.001 && fill !== 'none' ? (fill === 'wash' ? ['f', 'w'].map((k) => `<path d="${wobble(p.d, wob, k)}" fill="${(p.layer ? pal.inner : pal.outer)[1]}" opacity="${n(bud * 0.55)}"/>`).join('') : `<path d="${wobble(p.d, wob, 'f')}" fill="${fill === 'flat' ? (p.layer ? pal.inner : pal.outer)[1] : `url(#${id}-${p.layer ? 'i' : 'o'})`}" opacity="${n(bud)}"/>`) : '') +
+      `<path d="${edge}" fill="none" stroke="${ink && draw?.outlineColor !== 'bright' ? pal.outer[0] : pal.edge}" stroke-width="${sw(ink ? 1.3 : 0.9)}" stroke-linejoin="round" ${dash(edge, 1 - ramp(grow, 0, 0.85))}/>` +
       (vein > 0.001 ? `<path d="${wobble(p.veins, wob, 'v')}" fill="none" stroke="${pal.vein}" stroke-opacity=".5" stroke-width="${sw(0.8)}" stroke-linecap="round" opacity="${n(vein)}"/>` : '') +
       '</g>'
     )
