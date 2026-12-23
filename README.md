@@ -52,6 +52,7 @@ Vue and Angular work the same way; see their READMEs. The overlay ships no CSS: 
 | `reach` | How far the vines extend past the box, in px |
 | `glow`, `aura` | Travelling light, and its soft halo |
 | `colors` | Repaint the vines, leaves, flowers and light |
+| `layer` | Vue, React, Angular: `'under'` puts the sprouts behind your UI (sets `isolation: isolate` on the parent) |
 
 The full tables are in each package README.
 
