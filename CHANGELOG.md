@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.2](https://github.com/mariosakka/sprouts/compare/v0.14.1...v0.14.2) (2026-12-23)
+
+
+### Bug Fixes
+
+* add main and module entry fields, and refuse version rollbacks ([929a2b3](https://github.com/mariosakka/sprouts/commit/929a2b3a46dbcd5a8151c3dbf0b48efc1a351091))
+
 ## [0.14.1](https://github.com/mariosakka/sprouts/compare/v0.14.0...v0.14.1) (2026-12-23)
 
 
