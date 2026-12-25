@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/mariosakka/sprouts/compare/v1.0.0...v1.1.0) (2026-12-25)
+
+
+### Features
+
+* reduced-motion aware, throttled, off-screen-pausing live components with real-browser tests ([4254a89](https://github.com/mariosakka/sprouts/commit/4254a896f5cbbb6f6097cc520305671e2d283919))
+
 ## [1.0.0](https://github.com/mariosakka/sprouts/compare/v0.17.0...v1.0.0) (2026-12-23)
 
 
