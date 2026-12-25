@@ -111,7 +111,7 @@ Packages share one version. Release Please opens a release PR from Conventional 
 
 ## Status
 
-Early (0.x), published from one shared version. The live components have no browser test suite yet, and ship no CSS. See the [changelog](https://github.com/mariosakka/sprouts/blob/main/CHANGELOG.md) for what changed, and the [known issues](https://github.com/mariosakka/sprouts/blob/main/docs/known-issues.md).
+Published from one shared version (1.x). The Vue and React components and the shared `mountSprouts` are tested in real Chrome; the Angular wrapper is type-checked and built in CI. The components ship no CSS. See the [changelog](https://github.com/mariosakka/sprouts/blob/main/CHANGELOG.md) for what changed, and the [known issues](https://github.com/mariosakka/sprouts/blob/main/docs/known-issues.md).
 
 ## Contributing
 

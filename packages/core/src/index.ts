@@ -10,6 +10,7 @@ export type Density = SproutDensity
 export { SPROUT_VARIANTS }
 export type { SproutColors, PetalShape, SproutStyle, StyleName, VineStyle, LeafStyle, SpikeKind, DrawStyle, AuraStyle }
 export { SPROUT_STYLES }
+export { mountSprouts, type MountOptions } from './mount.js'
 
 export interface SproutsOptions {
   seed: string | number

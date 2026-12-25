@@ -115,6 +115,19 @@ renderSproutsSvg({ seed: 'fern', width: 240, height: 150, density: 3, glow: true
 
 <img src="https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/glow-phase-1.png" alt="A still frame with the light part-way along the vines" width="360">
 
+### Live in the browser, no framework
+
+`mountSprouts(el, options)` is what the Vue, React and Angular components use. It sizes the sprouts to `el`'s parent, animates them, and returns a function that stops it:
+
+```ts
+import { mountSprouts } from '@mariosakka/sprouts'
+
+const stop = mountSprouts(document.querySelector('.sprouts')!, { seed: 'hero', glow: true })
+// later: stop()
+```
+
+It takes the same options as `renderSproutsSvg` except `width` and `height`, plus `static` (one finished frame), `ignoreReducedMotion` (by default visitors who prefer reduced motion get one still frame) and `fps` (5 to 60, default 30). It pauses while the parent is scrolled out of view. Browser only; call it after the element is in the page.
+
 ## Styles
 
 `style` is a preset name, or an object that can start from a preset and override any field. The default (`'botanical'`) is the picture you already know.
@@ -222,7 +235,7 @@ The framework packages already include the core, so install just one of them.
 
 ## Status
 
-Early (0.x), published from one shared version. Everything here is a pure function, so it is covered by unit tests; the framework adapters are type-checked and built in CI. See the [changelog](https://github.com/mariosakka/sprouts/blob/main/CHANGELOG.md) for what changed, and the [known issues](https://github.com/mariosakka/sprouts/blob/main/docs/known-issues.md).
+Published from one shared version (1.x). Layout and rendering are pure functions covered by unit tests; `mountSprouts` is tested in real Chrome. See the [changelog](https://github.com/mariosakka/sprouts/blob/main/CHANGELOG.md) for what changed, and the [known issues](https://github.com/mariosakka/sprouts/blob/main/docs/known-issues.md).
 
 ## Contributing
 

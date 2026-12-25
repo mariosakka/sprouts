@@ -164,7 +164,7 @@ Every picture here uses the same seed. Details in the [core README](https://gith
 
 ## Light
 
-With `glow` each sprout's light starts as soon as that sprout has grown and then travels along its stems on its own timing, while the flowers sway gently; they loop until the component unmounts. Reduced motion keeps the lights but stops them moving: `<Sprouts glow static={still} />`.
+With `glow` each sprout's light starts as soon as that sprout has grown and then travels along its stems on its own timing, while the flowers sway gently; they loop until the component unmounts. For visitors who prefer reduced motion the components draw one still frame automatically; `ignoreReducedMotion` animates anyway.
 
 ![lights travelling along the vines](https://raw.githubusercontent.com/mariosakka/sprouts/main/docs/images/glow-reach.gif)
 
@@ -176,4 +176,4 @@ With `glow` each sprout's light starts as soon as that sprout has grown and then
 
 ## Recipes
 
-The framework recipes (a seed per list item, reduced motion, a wide hero, restarting in Vue) are in each package's README: [Vue](../packages/vue/README.md), [React](../packages/react/README.md), [Angular](../packages/angular/README.md). The core and renderer READMEs cover [SVG files and scrubbing](../packages/core/README.md) and the [CLI](../packages/renderer/README.md).
+The framework recipes (a seed per list item, reduced motion, a wide hero) are in each package's README: [Vue](../packages/vue/README.md), [React](../packages/react/README.md), [Angular](../packages/angular/README.md). The core and renderer READMEs cover [SVG files and scrubbing](../packages/core/README.md) and the [CLI](../packages/renderer/README.md).

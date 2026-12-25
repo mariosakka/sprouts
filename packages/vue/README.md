@@ -44,7 +44,7 @@ The overlay is an SVG bigger than its parent by `reach` on every side, and it sh
 .sprouts { position: absolute; top: -56px; left: -56px; pointer-events: none; }
 ```
 
-It is `aria-hidden`; it does not read `prefers-reduced-motion` for you (see [Reduced motion](#reduced-motion)).
+It is `aria-hidden`; it reads `prefers-reduced-motion` and draws one still frame for visitors who prefer less motion (see [Reduced motion](#reduced-motion)).
 
 ## Props
 
@@ -60,6 +60,7 @@ It is `aria-hidden`; it does not read `prefers-reduced-motion` for you (see [Red
 | `colors` | `{ vine?, leaf?, flowers?, glow? }` | teal, blue and gold | Repaint with `#rgb`/`#rrggbb`; `flowers` takes one colour or a list. Invalid values throw a `RangeError` |
 | `sproutStyle` | `StyleName \| SproutStyle` | `'botanical'` | A preset (`'meadow'`, `'thorny'`, `'ink'`, `'sketch'`, `'flat'`, `'autumn'`, `'night'`, `'pastel'`, `'lush'`, `'delicate'`, `'woodcut'`, `'watercolor'`, `'neon'`, `'blueprint'`, `'glass'`) or your own settings: flowers, petals, spikes, leaves, art style and the ambient `aura`. See [Styles](https://github.com/mariosakka/sprouts/blob/main/packages/core/README.md#styles) |
 | `static` | `boolean` | `false` | Skip the animation and show the final frame |
+| `ignoreReducedMotion` | `boolean` | `false` | Animate even when the visitor prefers reduced motion; by default they get one still frame |
 | `layer` | `'over' \| 'under'` | `'over'` | `'under'` puts the sprouts behind your UI instead of over it. See [Behind your UI](#behind-your-ui) |
 
 ## Behind your UI
@@ -113,23 +114,15 @@ A stable id as the seed gives every card its own vines, identical on every visit
 
 ### Reduced motion
 
-```vue
-<script setup lang="ts">
-const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-</script>
+Visitors who prefer reduced motion get one finished frame automatically (the lights and sway stay off). Pass `ignore-reduced-motion` to animate for them too:
 
-<template>
-  <div class="card"><Sprouts seed="about" :static="still" /></div>
-</template>
+```vue
+<Sprouts seed="about" ignore-reduced-motion />
 ```
 
 ### Restart when the seed changes
 
-The component does not restart on its own once it has finished (or when any prop changes). Remount it with `key`:
-
-```vue
-<Sprouts :key="seed" :seed="seed" />
-```
+Any prop change restarts the animation, including after it has finished, so `<Sprouts :seed="seed" />` regrows for each new seed.
 
 ## Colours
 
@@ -170,7 +163,7 @@ The framework packages already include the core, so install just one of them.
 
 ## Status
 
-Early (0.x), published from one shared version. The live component has no browser test suite yet (CI type-checks and builds it), and it ships no CSS. See the [changelog](https://github.com/mariosakka/sprouts/blob/main/CHANGELOG.md) for what changed, and the [known issues](https://github.com/mariosakka/sprouts/blob/main/docs/known-issues.md).
+Published from one shared version (1.x). The live component is covered by real-Chrome tests (it mounts, animates at a capped frame rate, pauses off-screen, respects reduced motion and stops on unmount); it ships no CSS. See the [changelog](https://github.com/mariosakka/sprouts/blob/main/CHANGELOG.md) for what changed, and the [known issues](https://github.com/mariosakka/sprouts/blob/main/docs/known-issues.md).
 
 ## Contributing
 
