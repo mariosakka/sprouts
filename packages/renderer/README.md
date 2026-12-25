@@ -123,7 +123,7 @@ The framework packages already include the core, so install just one of them.
 
 ## Status
 
-Early (0.x), published from one shared version. GIF is limited to 256 colours and is larger than WebP. See the [changelog](https://github.com/mariosakka/sprouts/blob/main/CHANGELOG.md) for what changed, and the [known issues](https://github.com/mariosakka/sprouts/blob/main/docs/known-issues.md).
+Published from one shared version (1.x). GIF is limited to 256 colours and is larger than WebP. See the [changelog](https://github.com/mariosakka/sprouts/blob/main/CHANGELOG.md) for what changed, and the [known issues](https://github.com/mariosakka/sprouts/blob/main/docs/known-issues.md).
 
 ## Contributing
 

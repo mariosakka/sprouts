@@ -46,7 +46,7 @@ The parent needs a real size (set a width and height, or let content define it).
 
 ## Accessibility and motion
 
-The overlay is `aria-hidden` and decorative. The components do not read `prefers-reduced-motion` for you; pass `static` when the user prefers reduced motion (see [examples](examples.md)).
+The overlay is `aria-hidden` and decorative. The components read `prefers-reduced-motion` and draw one still frame for visitors who prefer less motion; pass `ignoreReducedMotion` (`ignore-reduced-motion` in Vue templates) to animate anyway. They also cap live animation at 30 frames a second and pause while scrolled out of view.
 
 ## Limits
 
